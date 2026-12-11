@@ -28,7 +28,7 @@ builder.Services.AddScoped<IOutfitRecommender, RuleBasedRecommender>();
 builder.Services.AddScoped<IWardrobeItemRepository, EfWardrobeItemRepository>();
 builder.Services.AddScoped<AddWardrobeItemHandler>();
 builder.Services.AddDbContext<LuviaDbContext>(opt =>
-    opt.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
+    opt.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
 builder.Services.AddHttpClient<IImageAnalysisService, PythonCvAnalysisService>(client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["CvService:BaseUrl"]!);

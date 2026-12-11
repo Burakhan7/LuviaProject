@@ -1,0 +1,36 @@
+﻿name: luvia
+services:
+  cv:
+    build: ./cv-service
+    container_name: luvia-cv
+    restart: unless-stopped
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --workers 1
+    environment:
+      OMP_NUM_THREADS: "2"
+    volumes:
+      - ./cv-service/firebase-key.json:/app/firebase-key.json:ro
+      - hf-cache:/root/.cache/huggingface
+      - u2net-cache:/root/.u2net
+    mem_limit: 1800m
+    networks: [lc]
+
+  api:
+    build: ./backend
+    container_name: luvia-api
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Default: "Host=launch-check-postgres-1;Port=5432;Database=luvia;Username=luvia;Password=${LUVIA_DB_PASSWORD}"
+      CvService__BaseUrl: http://luvia-cv:8000
+    mem_limit: 350m
+    depends_on: [cv]
+    networks: [lc]
+
+volumes:
+  hf-cache:
+  u2net-cache:
+
+networks:
+  lc:
+    external: true
+    name: launch-check_default
