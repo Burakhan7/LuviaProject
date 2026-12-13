@@ -167,4 +167,30 @@ void main() {
     await _settle(t);
     expect(find.text('Hesap oluştur'), findsOneWidget);
   }, guest: true);
+
+  _appTest('giriş hatası seçili dilde gösterilir', FakeBackend([]), (t) async {
+    await _openTab(t, 4);
+    await t.tap(find.text('English'));
+    await _settle(t);
+    await t.tap(find.text('Sign up or log in'));
+    await _settle(t);
+    await t.tap(find.text('Already have an account? Log in'));
+    await t.pump();
+    await t.enterText(find.byType(TextField).first, 'a@example.com');
+    await t.enterText(find.byType(TextField).last, 'yanlis');
+    await t.tap(find.text('Log in'));
+    await _settle(t);
+    expect(find.text('Wrong email or password.'), findsOneWidget);
+  }, guest: true);
+
+  _appTest('boş gardıropta tek ekleme butonu var', FakeBackend([]), (t) async {
+    await _openTab(t, 1);
+    await _settle(t);
+    expect(find.byType(FloatingActionButton), findsNothing);
+    expect(find.textContaining('Kıyafetlerini buradan ekle'), findsOneWidget);
+
+    await t.tap(find.text('Fotoğraf ekle'), warnIfMissed: false);
+    await _settle(t);
+    expect(find.text('Galeri'), findsNWidgets(2));
+  });
 }

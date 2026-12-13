@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../services/auth_service.dart';
 import '../theme.dart';
+import '../utils/auth_errors.dart';
 import '../utils/luvia_icons.dart';
 import '../widgets/common.dart';
 
@@ -46,7 +47,7 @@ class _AuthScreenState extends State<AuthScreen> {
     setState(() => _loading = false);
 
     if (error != null) {
-      showMessage(context, error);
+      showMessage(context, _t.authError(error));
     } else {
       Navigator.of(context).pop();
     }
@@ -62,7 +63,7 @@ class _AuthScreenState extends State<AuthScreen> {
     final error = await _auth.resetPassword(email);
     if (!mounted) return;
     setState(() => _loading = false);
-    showMessage(context, error ?? _t.resetSent);
+    showMessage(context, error == null ? _t.resetSent : _t.authError(error));
   }
 
   @override

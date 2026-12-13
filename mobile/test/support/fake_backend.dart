@@ -172,6 +172,12 @@ class _FakeAuth extends FirebaseAuthPlatform {
 
   @override
   Stream<UserPlatform?> authStateChanges() => Stream.value(user);
+
+  @override
+  Future<UserCredentialPlatform> signInWithEmailAndPassword(
+    String email,
+    String password,
+  ) async => throw FirebaseAuthException(code: 'invalid-credential');
 }
 
 class _FakeMultiFactor extends MultiFactorPlatform {

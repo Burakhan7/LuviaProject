@@ -37,6 +37,9 @@ class LuviaApp extends StatefulWidget {
 class _LuviaAppState extends State<LuviaApp> {
   Locale? _locale; // null = cihaz dili (otomatik)
 
+  // build içinde kurulursa dil değişince bütün ekranlar sıfırlanır
+  final _authState = FirebaseAuth.instance.authStateChanges();
+
   @override
   void initState() {
     super.initState();
@@ -83,7 +86,7 @@ class _LuviaAppState extends State<LuviaApp> {
         ),
       ),
       home: StreamBuilder<User?>(
-        stream: FirebaseAuth.instance.authStateChanges(),
+        stream: _authState,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Scaffold(

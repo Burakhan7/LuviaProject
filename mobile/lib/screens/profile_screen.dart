@@ -5,6 +5,7 @@ import '../models/wardrobe_item.dart';
 import '../services/api_service.dart';
 import '../services/auth_service.dart';
 import '../theme.dart';
+import '../utils/auth_errors.dart';
 import '../utils/luvia_icons.dart';
 import '../utils/wardrobe_labels.dart';
 import '../widgets/common.dart';
@@ -91,7 +92,7 @@ class ProfileScreenState extends State<ProfileScreen> {
       // Önce veriler (kullanıcı kimliği hâlâ geçerliyken), sonra hesap
       await _api.deleteAccountData();
       final error = await _auth.deleteAccount();
-      message = error == 'requires-recent-login' ? t.guvenlikIcinCikis : error;
+      message = error == null ? null : t.authError(error);
     } catch (e) {
       debugPrint('Hesap silinemedi: $e');
       message = t.deleteAccountFailed;

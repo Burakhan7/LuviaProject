@@ -821,4 +821,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String rainChance(int percent) {
     return '$percent%';
   }
+
+  @override
+  String get authWeakPassword =>
+      'That password is too weak. Use at least 6 characters.';
+
+  @override
+  String get authEmailInUse => 'This email is already in use. Try logging in.';
+
+  @override
+  String get authInvalidEmail => 'That email address is not valid.';
+
+  @override
+  String get authUserNotFound => 'There is no account with this email.';
+
+  @override
+  String get authWrongPassword => 'Wrong email or password.';
+
+  @override
+  String get authTooManyRequests =>
+      'Too many attempts. Try again in a few minutes.';
 }

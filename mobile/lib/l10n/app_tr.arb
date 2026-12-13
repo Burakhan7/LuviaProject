@@ -366,5 +366,11 @@
         "type": "int"
       }
     }
-  }
+  },
+  "authWeakPassword": "Şifre çok zayıf, en az 6 karakter olmalı.",
+  "authEmailInUse": "Bu e-posta zaten kullanılıyor. Giriş yapmayı dene.",
+  "authInvalidEmail": "Bu e-posta adresi geçerli değil.",
+  "authUserNotFound": "Bu e-postayla kayıtlı bir hesap yok.",
+  "authWrongPassword": "E-posta ya da şifre hatalı.",
+  "authTooManyRequests": "Çok fazla deneme yapıldı. Biraz sonra tekrar dene."
 }

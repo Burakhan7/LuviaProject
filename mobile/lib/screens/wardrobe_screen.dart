@@ -36,7 +36,8 @@ class WardrobeScreenState extends State<WardrobeScreen> {
   ItemGroup? _filter; // null = tümü
   int? _itemCount; // null = henüz yüklenmedi
 
-  final _fabKey = GlobalKey();
+  // Boş gardıropta ortadaki ekleme butonu; ipucu bunu gösterir
+  final _addKey = GlobalKey();
   final _firstItemKey = GlobalKey();
   bool _cameraTutorialActive = false;
   bool _cameraTutorialDone = false; // oturumluk
@@ -54,7 +55,7 @@ class WardrobeScreenState extends State<WardrobeScreen> {
   Future<List<WardrobeItem>> _load() async {
     final items = await _api.getWardrobe();
     if (mounted) {
-      _itemCount = items.length;
+      setState(() => _itemCount = items.length);
       widget.onLoaded?.call(items);
     }
     return items;
@@ -88,7 +89,10 @@ class WardrobeScreenState extends State<WardrobeScreen> {
     _cameraTutorialActive = true;
 
     await Future.delayed(const Duration(milliseconds: 600));
-    if (!mounted || _itemCount != 0 || !Visibility.of(context)) {
+    if (!mounted ||
+        _itemCount != 0 ||
+        _addKey.currentContext == null ||
+        !Visibility.of(context)) {
       _cameraTutorialActive = false;
       return;
     }
@@ -96,7 +100,7 @@ class WardrobeScreenState extends State<WardrobeScreen> {
     _cameraTutorial = TutorialCoachMark(
       targets: [
         _tip(
-          _fabKey,
+          _addKey,
           _t.cameraTutorial,
           ContentAlign.top,
           dismissible: false,
@@ -419,28 +423,30 @@ class WardrobeScreenState extends State<WardrobeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        key: _fabKey,
-        heroTag: null,
-        onPressed: _uploading ? null : showAddSheet,
-        // Aşağı kaydırınca sadece ikon kalır, kıyafetlerin üstünü kapatmaz
-        isExtended: _fabExpanded,
-        extendedPadding: EdgeInsets.only(
-          left: 16,
-          right: _fabExpanded ? 20 : 16,
-        ),
-        tooltip: _t.fotografEkle,
-        icon: _uploading
-            ? const SizedBox.square(
-                dimension: 20,
-                child: CircularProgressIndicator(
-                  color: Colors.white,
-                  strokeWidth: 2,
-                ),
-              )
-            : const Icon(LuviaIcons.cameraPlus, size: 24),
-        label: Text(_t.addItem),
-      ),
+      // Boş gardıropta ekleme butonu zaten ekranın ortasında
+      floatingActionButton: (_itemCount ?? 0) == 0
+          ? null
+          : FloatingActionButton.extended(
+              heroTag: null,
+              onPressed: _uploading ? null : showAddSheet,
+              // Aşağı kaydırınca sadece ikon kalır, kıyafetlerin üstünü kapatmaz
+              isExtended: _fabExpanded,
+              extendedPadding: EdgeInsets.only(
+                left: 16,
+                right: _fabExpanded ? 20 : 16,
+              ),
+              tooltip: _t.fotografEkle,
+              icon: _uploading
+                  ? const SizedBox.square(
+                      dimension: 20,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2,
+                      ),
+                    )
+                  : const Icon(LuviaIcons.cameraPlus, size: 24),
+              label: Text(_t.addItem),
+            ),
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -519,6 +525,7 @@ class WardrobeScreenState extends State<WardrobeScreen> {
         message: _t.ilkKiyafetiniEkle,
         actionLabel: _t.fotografEkle,
         actionIcon: LuviaIcons.cameraPlus,
+        actionKey: _addKey,
         onAction: _uploading ? null : showAddSheet,
       );
     }

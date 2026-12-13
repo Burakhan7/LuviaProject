@@ -366,5 +366,11 @@
         "type": "int"
       }
     }
-  }
+  },
+  "authWeakPassword": "That password is too weak. Use at least 6 characters.",
+  "authEmailInUse": "This email is already in use. Try logging in.",
+  "authInvalidEmail": "That email address is not valid.",
+  "authUserNotFound": "There is no account with this email.",
+  "authWrongPassword": "Wrong email or password.",
+  "authTooManyRequests": "Too many attempts. Try again in a few minutes."
 }

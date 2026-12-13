@@ -808,4 +808,24 @@ class AppLocalizationsTr extends AppLocalizations {
   String rainChance(int percent) {
     return '%$percent';
   }
+
+  @override
+  String get authWeakPassword => 'Şifre çok zayıf, en az 6 karakter olmalı.';
+
+  @override
+  String get authEmailInUse =>
+      'Bu e-posta zaten kullanılıyor. Giriş yapmayı dene.';
+
+  @override
+  String get authInvalidEmail => 'Bu e-posta adresi geçerli değil.';
+
+  @override
+  String get authUserNotFound => 'Bu e-postayla kayıtlı bir hesap yok.';
+
+  @override
+  String get authWrongPassword => 'E-posta ya da şifre hatalı.';
+
+  @override
+  String get authTooManyRequests =>
+      'Çok fazla deneme yapıldı. Biraz sonra tekrar dene.';
 }

@@ -221,6 +221,7 @@ class StateMessage extends StatelessWidget {
   final String message;
   final String? actionLabel;
   final IconData? actionIcon;
+  final Key? actionKey;
   final VoidCallback? onAction;
 
   const StateMessage({
@@ -229,6 +230,7 @@ class StateMessage extends StatelessWidget {
     required this.message,
     this.actionLabel,
     this.actionIcon,
+    this.actionKey,
     this.onAction,
   });
 
@@ -267,6 +269,7 @@ class StateMessage extends StatelessWidget {
               const SizedBox(height: 20),
               if (title != null)
                 FilledButton.icon(
+                  key: actionKey,
                   onPressed: onAction,
                   icon: actionIcon == null ? null : Icon(actionIcon, size: 22),
                   label: Text(actionLabel!),
