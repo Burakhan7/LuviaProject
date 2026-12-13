@@ -107,7 +107,7 @@ class WardrobeScreenState extends State<WardrobeScreen> {
           radius: 32,
         ),
       ],
-      colorShadow: LuviaTheme.ink,
+      colorShadow: LuviaPalette.light.ink,
       hideSkip: true,
       onClickTarget: (_) {
         _cameraTutorialDone = true;
@@ -135,7 +135,7 @@ class WardrobeScreenState extends State<WardrobeScreen> {
     void done() => prefs.setBool('gallery_tutorial_done', true);
     TutorialCoachMark(
       targets: [_tip(_firstItemKey, _t.cardTip, ContentAlign.bottom)],
-      colorShadow: LuviaTheme.ink,
+      colorShadow: LuviaPalette.light.ink,
       textSkip: _t.skip,
       onFinish: done,
       onSkip: () {
@@ -163,7 +163,7 @@ class WardrobeScreenState extends State<WardrobeScreen> {
         align: align,
         child: Text(
           text,
-          style: LuviaTheme.body.copyWith(color: Colors.white, fontSize: 16),
+          style: context.lv.body.copyWith(color: Colors.white, fontSize: 16),
         ),
       ),
     ],
@@ -222,14 +222,14 @@ class WardrobeScreenState extends State<WardrobeScreen> {
             Icon(
               fullbody ? LuviaIcons.person : LuviaIcons.shirt,
               size: 30,
-              color: LuviaTheme.primary,
+              color: context.lv.primary,
             ),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: LuviaTheme.section),
-                  Text(subtitle, style: LuviaTheme.secondary),
+                  Text(title, style: context.lv.section),
+                  Text(subtitle, style: context.lv.secondary),
                 ],
               ),
             ),
@@ -242,8 +242,8 @@ class WardrobeScreenState extends State<WardrobeScreen> {
             Expanded(
               child: FilledButton.icon(
                 style: FilledButton.styleFrom(
-                  backgroundColor: LuviaTheme.primarySoft,
-                  foregroundColor: LuviaTheme.primary,
+                  backgroundColor: context.lv.primarySoft,
+                  foregroundColor: context.lv.primary,
                 ),
                 onPressed: () {
                   Navigator.pop(sheetContext);
@@ -256,8 +256,8 @@ class WardrobeScreenState extends State<WardrobeScreen> {
             Expanded(
               child: FilledButton.icon(
                 style: FilledButton.styleFrom(
-                  backgroundColor: LuviaTheme.primarySoft,
-                  foregroundColor: LuviaTheme.primary,
+                  backgroundColor: context.lv.primarySoft,
+                  foregroundColor: context.lv.primary,
                 ),
                 onPressed: () {
                   Navigator.pop(sheetContext);
@@ -385,7 +385,7 @@ class WardrobeScreenState extends State<WardrobeScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            style: TextButton.styleFrom(foregroundColor: LuviaTheme.danger),
+            style: TextButton.styleFrom(foregroundColor: context.lv.danger),
             child: Text(_t.delete),
           ),
         ],
@@ -437,10 +437,10 @@ class WardrobeScreenState extends State<WardrobeScreen> {
               ),
               tooltip: _t.fotografEkle,
               icon: _uploading
-                  ? const SizedBox.square(
+                  ? SizedBox.square(
                       dimension: 20,
                       child: CircularProgressIndicator(
-                        color: Colors.white,
+                        color: context.lv.onPrimary,
                         strokeWidth: 2,
                       ),
                     )
@@ -454,7 +454,7 @@ class WardrobeScreenState extends State<WardrobeScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 20, 20, 14),
-              child: Text(_t.gardirobum, style: LuviaTheme.title),
+              child: Text(_t.gardirobum, style: context.lv.title),
             ),
             PillRow(
               children: [
@@ -499,14 +499,14 @@ class WardrobeScreenState extends State<WardrobeScreen> {
           _uploadTotal > 1
               ? _t.bulkProgress(_uploadCurrent, _uploadTotal)
               : _t.uploadingItem,
-          style: LuviaTheme.label,
+          style: context.lv.label,
         ),
         LinearProgressIndicator(
           // Tek fotoğrafta ilerleme bilinmiyor; çokluda biten fotoğraf sayısı
           value: _uploadTotal > 1 ? (_uploadCurrent - 1) / _uploadTotal : null,
           minHeight: 4,
           borderRadius: BorderRadius.circular(2),
-          backgroundColor: LuviaTheme.line,
+          backgroundColor: context.lv.line,
         ),
       ],
     ),
@@ -576,14 +576,14 @@ class WardrobeScreenState extends State<WardrobeScreen> {
             _t.itemName(item),
             maxLines: off ? 1 : 2,
             overflow: TextOverflow.ellipsis,
-            style: LuviaTheme.label,
+            style: context.lv.label,
           ),
           if (off)
             Text(
               _t.musaitDegil,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: LuviaTheme.secondary.copyWith(fontSize: 12),
+              style: context.lv.secondary.copyWith(fontSize: 12),
             ),
         ],
       ),

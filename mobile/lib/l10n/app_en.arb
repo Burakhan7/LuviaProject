@@ -372,5 +372,9 @@
   "authInvalidEmail": "That email address is not valid.",
   "authUserNotFound": "There is no account with this email.",
   "authWrongPassword": "Wrong email or password.",
-  "authTooManyRequests": "Too many attempts. Try again in a few minutes."
+  "authTooManyRequests": "Too many attempts. Try again in a few minutes.",
+  "appearance": "Appearance",
+  "themeSystem": "Match device",
+  "themeLight": "Light",
+  "themeDark": "Dark"
 }

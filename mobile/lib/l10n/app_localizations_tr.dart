@@ -828,4 +828,16 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get authTooManyRequests =>
       'Çok fazla deneme yapıldı. Biraz sonra tekrar dene.';
+
+  @override
+  String get appearance => 'Görünüm';
+
+  @override
+  String get themeSystem => 'Telefonla aynı';
+
+  @override
+  String get themeLight => 'Açık';
+
+  @override
+  String get themeDark => 'Koyu';
 }

@@ -193,4 +193,24 @@ void main() {
     await _settle(t);
     expect(find.text('Galeri'), findsNWidgets(2));
   });
+
+  _appTest('koyu tema seçilir ve hatırlanır', FakeBackend(), (t) async {
+    Brightness theme() =>
+        Theme.of(t.element(find.byType(NavigationBar))).brightness;
+
+    await _openTab(t, 4);
+    expect(theme(), Brightness.light);
+    t.view.physicalSize = const Size(320, 844);
+    await _settle(t);
+    await t.ensureVisible(find.byTooltip('Koyu'));
+    await t.tap(find.byTooltip('Koyu'));
+    await _settle(t);
+    expect(theme(), Brightness.dark);
+
+    // Uygulama kapanıp yeniden açılır
+    await t.pumpWidget(const SizedBox());
+    await t.pumpWidget(const LuviaApp());
+    await _settle(t);
+    expect(theme(), Brightness.dark);
+  });
 }

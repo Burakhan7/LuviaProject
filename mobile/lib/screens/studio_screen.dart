@@ -93,7 +93,7 @@ class StudioScreenState extends State<StudioScreen> {
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
               child: Text(
                 _t.pickSlot(_t.groupLabel(g)),
-                style: LuviaTheme.section,
+                style: context.lv.section,
               ),
             ),
             Expanded(
@@ -165,11 +165,11 @@ class StudioScreenState extends State<StudioScreen> {
               Text.rich(
                 TextSpan(
                   text: '$score',
-                  style: LuviaTheme.title.copyWith(fontSize: 52),
+                  style: context.lv.title.copyWith(fontSize: 52),
                   children: [
                     TextSpan(
                       text: ' / 100',
-                      style: LuviaTheme.secondary.copyWith(
+                      style: context.lv.secondary.copyWith(
                         fontSize: 18,
                         letterSpacing: 0,
                       ),
@@ -178,13 +178,13 @@ class StudioScreenState extends State<StudioScreen> {
                 ),
               ),
               const SizedBox(height: 4),
-              Text(title, style: LuviaTheme.section.copyWith(fontSize: 20)),
+              Text(title, style: context.lv.section.copyWith(fontSize: 20)),
               const SizedBox(height: 16),
               for (final c in comments) ...[
                 const Divider(),
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Text(_t.reasonText(c), style: LuviaTheme.body),
+                  child: Text(_t.reasonText(c), style: context.lv.body),
                 ),
               ],
               const SizedBox(height: 8),
@@ -210,7 +210,7 @@ class StudioScreenState extends State<StudioScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
-            child: Text(_t.kombinStudyosu, style: LuviaTheme.title),
+            child: Text(_t.kombinStudyosu, style: context.lv.title),
           ),
           Expanded(child: _content()),
         ],
@@ -256,8 +256,26 @@ class StudioScreenState extends State<StudioScreen> {
               ],
             ),
           ),
-        for (final g in _wheels)
-          Expanded(flex: g == ItemGroup.dress ? 2 : 1, child: _wheel(g)),
+        Expanded(
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 20),
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              color: context.lv.tile,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Column(
+              children: [
+                for (final g in _wheels)
+                  Expanded(
+                    flex: g == ItemGroup.dress ? 2 : 1,
+                    child: _wheel(g),
+                  ),
+              ],
+            ),
+          ),
+        ),
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
           child: Row(
@@ -285,7 +303,7 @@ class StudioScreenState extends State<StudioScreen> {
       return Center(
         child: Text(
           _t.noItemInCategory(_t.groupLabel(g)),
-          style: LuviaTheme.secondary,
+          style: context.lv.secondary.copyWith(color: context.lv.onTile),
         ),
       );
     }
@@ -315,9 +333,9 @@ class StudioScreenState extends State<StudioScreen> {
           child: item == null
               ? DecoratedBox(
                   decoration: BoxDecoration(
-                    color: LuviaTheme.surface,
+                    color: context.lv.surface,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: LuviaTheme.line),
+                    border: Border.all(color: context.lv.line),
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -330,7 +348,7 @@ class StudioScreenState extends State<StudioScreen> {
                           fit: BoxFit.scaleDown,
                           child: Text(
                             label,
-                            style: LuviaTheme.label.copyWith(fontSize: 12),
+                            style: context.lv.label.copyWith(fontSize: 12),
                           ),
                         ),
                       ),
@@ -340,16 +358,16 @@ class StudioScreenState extends State<StudioScreen> {
               : Stack(
                   children: [
                     ItemTile(item, cacheWidth: 200),
-                    const Positioned(
+                    Positioned(
                       top: 4,
                       right: 4,
                       child: CircleAvatar(
                         radius: 9,
-                        backgroundColor: LuviaTheme.ink,
+                        backgroundColor: context.lv.ink,
                         child: Icon(
                           LuviaIcons.close,
                           size: 12,
-                          color: Colors.white,
+                          color: context.lv.onInk,
                         ),
                       ),
                     ),

@@ -170,7 +170,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _padded(Text(_t.kombinOner, style: LuviaTheme.title)),
+            _padded(Text(_t.kombinOner, style: context.lv.title)),
             const SizedBox(height: 12),
             _weatherSwitch(),
             const SizedBox(height: 12),
@@ -245,7 +245,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 8,
       children: [
-        _padded(Text(title, style: LuviaTheme.label.copyWith(fontSize: 14))),
+        _padded(Text(title, style: context.lv.label.copyWith(fontSize: 14))),
         PillRow(children: pills),
       ],
     ),
@@ -258,12 +258,12 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
       value: _useWeather,
       onChanged: _weatherLoading ? null : _toggleWeather,
       secondary: const Icon(LuviaIcons.cloudSun, size: 28),
-      title: Text(_t.useWeather, style: LuviaTheme.body),
+      title: Text(_t.useWeather, style: context.lv.body),
       subtitle: Text(
         _useWeather && weather != null
             ? _t.weatherOn(weather.temp.round(), _t.seasonLabel(_season))
             : _t.weatherHint,
-        style: LuviaTheme.secondary,
+        style: context.lv.secondary,
       ),
     );
   }
@@ -306,12 +306,12 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
         const SizedBox(height: 12),
         Text(
           _t.matchPercent((outfit.score * 100).round()),
-          style: LuviaTheme.section,
+          style: context.lv.section,
         ),
         for (final reason in outfit.reasons)
           Padding(
             padding: const EdgeInsets.only(top: 2),
-            child: Text(_t.reasonText(reason), style: LuviaTheme.secondary),
+            child: Text(_t.reasonText(reason), style: context.lv.secondary),
           ),
       ],
     );

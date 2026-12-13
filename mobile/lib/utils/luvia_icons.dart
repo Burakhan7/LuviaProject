@@ -30,6 +30,9 @@ abstract final class LuviaIcons {
   static const leaf = IconData(0xe2da, fontFamily: _regular);
   static const snowflake = IconData(0xe5aa, fontFamily: _regular);
   static const calendar = IconData(0xe10a, fontFamily: _regular);
+  static const moon = IconData(0xe330, fontFamily: _regular);
+  static const device = IconData(0xe1e0, fontFamily: _regular);
+  static const palette = IconData(0xe6c8, fontFamily: _regular);
   static const globe = IconData(0xe288, fontFamily: _regular);
   static const person = IconData(0xe3a8, fontFamily: _regular);
   static const cloudSun = IconData(0xe540, fontFamily: _regular);

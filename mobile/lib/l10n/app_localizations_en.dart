@@ -841,4 +841,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get authTooManyRequests =>
       'Too many attempts. Try again in a few minutes.';
+
+  @override
+  String get appearance => 'Appearance';
+
+  @override
+  String get themeSystem => 'Match device';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
 }

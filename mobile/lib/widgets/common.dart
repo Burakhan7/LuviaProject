@@ -30,7 +30,7 @@ class ItemImage extends StatelessWidget {
       child: Icon(
         item.group?.icon ?? LuviaIcons.hanger,
         size: 28,
-        color: LuviaTheme.inkSoft,
+        color: context.lv.onTile,
       ),
     );
 
@@ -74,7 +74,7 @@ class ItemTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: LuviaTheme.tile,
+        color: context.lv.tile,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Padding(
@@ -106,16 +106,16 @@ class ChoicePill extends StatelessWidget {
   Widget build(BuildContext context) {
     final enabled = onTap != null;
     final foreground = selected
-        ? Colors.white
-        : (enabled ? LuviaTheme.ink : LuviaTheme.inkSoft);
+        ? context.lv.onInk
+        : (enabled ? context.lv.ink : context.lv.inkSoft);
     return Semantics(
       button: true,
       selected: selected,
       enabled: enabled,
       child: Material(
-        color: selected ? LuviaTheme.ink : LuviaTheme.surface,
+        color: selected ? context.lv.ink : context.lv.surface,
         shape: StadiumBorder(
-          side: BorderSide(color: selected ? LuviaTheme.ink : LuviaTheme.line),
+          side: BorderSide(color: selected ? context.lv.ink : context.lv.line),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -140,7 +140,7 @@ class ChoicePill extends StatelessWidget {
                   ],
                   Text(
                     label,
-                    style: LuviaTheme.label.copyWith(
+                    style: context.lv.label.copyWith(
                       fontSize: 14,
                       color: foreground,
                     ),
@@ -182,7 +182,7 @@ class ColorDot extends StatelessWidget {
     decoration: BoxDecoration(
       color: color,
       shape: BoxShape.circle,
-      border: Border.all(color: Colors.black.withValues(alpha: 0.15)),
+      border: Border.all(color: context.lv.ink.withValues(alpha: 0.2)),
     ),
   );
 }
@@ -191,13 +191,13 @@ class ColorDot extends StatelessWidget {
 class Panel extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
-  final Color color;
+  final Color? color; // null = çerçeveli kart
 
   const Panel({
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(16),
-    this.color = LuviaTheme.surface,
+    this.color,
   });
 
   @override
@@ -205,11 +205,9 @@ class Panel extends StatelessWidget {
     width: double.infinity,
     padding: padding,
     decoration: BoxDecoration(
-      color: color,
+      color: color ?? context.lv.surface,
       borderRadius: BorderRadius.circular(18),
-      border: color == LuviaTheme.surface
-          ? Border.all(color: LuviaTheme.line)
-          : null,
+      border: color == null ? Border.all(color: context.lv.line) : null,
     ),
     child: child,
   );
@@ -256,14 +254,14 @@ class StateMessage extends StatelessWidget {
               Text(
                 title!,
                 textAlign: TextAlign.center,
-                style: LuviaTheme.section.copyWith(fontSize: 20),
+                style: context.lv.section.copyWith(fontSize: 20),
               ),
               const SizedBox(height: 8),
             ],
             Text(
               message,
               textAlign: TextAlign.center,
-              style: LuviaTheme.secondary.copyWith(fontSize: 15),
+              style: context.lv.secondary.copyWith(fontSize: 15),
             ),
             if (actionLabel != null) ...[
               const SizedBox(height: 20),
@@ -302,13 +300,13 @@ class BusyButton extends StatelessWidget {
     return FilledButton(
       onPressed: busy ? null : onPressed,
       style: FilledButton.styleFrom(
-        disabledBackgroundColor: busy ? LuviaTheme.primary : null,
+        disabledBackgroundColor: busy ? context.lv.primary : null,
       ),
       child: busy
-          ? const SizedBox.square(
+          ? SizedBox.square(
               dimension: 20,
               child: CircularProgressIndicator(
-                color: Colors.white,
+                color: context.lv.onPrimary,
                 strokeWidth: 2,
               ),
             )

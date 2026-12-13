@@ -49,7 +49,7 @@ class ProfileScreenState extends State<ProfileScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            style: TextButton.styleFrom(foregroundColor: LuviaTheme.danger),
+            style: TextButton.styleFrom(foregroundColor: context.lv.danger),
             child: Text(action),
           ),
         ],
@@ -125,18 +125,18 @@ class ProfileScreenState extends State<ProfileScreen> {
                 guest ? _t.guestName : (_auth.currentUser?.email ?? ''),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: LuviaTheme.title.copyWith(fontSize: guest ? 28 : 22),
+                style: context.lv.title.copyWith(fontSize: guest ? 28 : 22),
               ),
               if (items != null)
-                Text(_t.pieceCount(items.length), style: LuviaTheme.secondary),
+                Text(_t.pieceCount(items.length), style: context.lv.secondary),
               if (guest) ...[
                 const SizedBox(height: 16),
                 Panel(
-                  color: LuviaTheme.rose,
+                  color: context.lv.rose,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(_t.guestMode, style: LuviaTheme.body),
+                      Text(_t.guestMode, style: context.lv.body),
                       const SizedBox(height: 14),
                       FilledButton(
                         onPressed: _openAuth,
@@ -159,6 +159,7 @@ class ProfileScreenState extends State<ProfileScreen> {
               const SizedBox(height: 28),
               const Divider(),
               const SizedBox(height: 16),
+              _appearanceRow(),
               _languageRow(),
               const SizedBox(height: 8),
               // Misafir çıkış yaparsa kıyafetlerine bir daha ulaşamaz
@@ -166,19 +167,19 @@ class ProfileScreenState extends State<ProfileScreen> {
                 _actionRow(
                   LuviaIcons.signOut,
                   _t.cikisYap2,
-                  LuviaTheme.ink,
+                  context.lv.ink,
                   _signOut,
                 ),
               _actionRow(
                 LuviaIcons.trash,
                 _t.hesabimiSil,
-                LuviaTheme.danger,
+                context.lv.danger,
                 _deleteAccount,
               ),
               const SizedBox(height: 16),
               Text(
                 _t.luviaV,
-                style: LuviaTheme.secondary.copyWith(fontSize: 12),
+                style: context.lv.secondary.copyWith(fontSize: 12),
               ),
             ],
           );
@@ -188,14 +189,14 @@ class ProfileScreenState extends State<ProfileScreen> {
   }
 
   List<Widget> _wardrobe(List<WardrobeItem> items) => [
-    Text(_t.gardirobun, style: LuviaTheme.section),
+    Text(_t.gardirobun, style: context.lv.section),
     const SizedBox(height: 4),
-    Text(_advice(items), style: LuviaTheme.secondary),
+    Text(_advice(items), style: context.lv.secondary),
     if (items.isNotEmpty) ...[
       const SizedBox(height: 16),
       _groupCounts(items),
       const SizedBox(height: 28),
-      Text(_t.renkPaletin, style: LuviaTheme.section),
+      Text(_t.renkPaletin, style: context.lv.section),
       const SizedBox(height: 12),
       _colorBar(items),
     ],
@@ -213,11 +214,11 @@ class ProfileScreenState extends State<ProfileScreen> {
         for (final e in counts.entries)
           Row(
             children: [
-              Icon(e.key.icon, size: 22, color: LuviaTheme.inkSoft),
+              Icon(e.key.icon, size: 22, color: context.lv.inkSoft),
               const SizedBox(width: 10),
               SizedBox(
                 width: MediaQuery.textScalerOf(context).scale(84),
-                child: Text(_t.groupLabel(e.key), style: LuviaTheme.label),
+                child: Text(_t.groupLabel(e.key), style: context.lv.label),
               ),
               Expanded(
                 child: Align(
@@ -227,7 +228,7 @@ class ProfileScreenState extends State<ProfileScreen> {
                     child: Container(
                       height: 10,
                       decoration: BoxDecoration(
-                        color: LuviaTheme.primary,
+                        color: context.lv.primary,
                         borderRadius: BorderRadius.circular(3),
                       ),
                     ),
@@ -239,7 +240,7 @@ class ProfileScreenState extends State<ProfileScreen> {
                 child: Text(
                   '${e.value}',
                   textAlign: TextAlign.right,
-                  style: LuviaTheme.label,
+                  style: context.lv.label,
                 ),
               ),
             ],
@@ -264,7 +265,7 @@ class ProfileScreenState extends State<ProfileScreen> {
           height: 44,
           foregroundDecoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.black.withValues(alpha: 0.12)),
+            border: Border.all(color: context.lv.ink.withValues(alpha: 0.15)),
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(12),
@@ -275,7 +276,7 @@ class ProfileScreenState extends State<ProfileScreen> {
                   Expanded(
                     flex: e.value,
                     child: ColoredBox(
-                      color: itemColors[e.key] ?? LuviaTheme.line,
+                      color: itemColors[e.key] ?? context.lv.line,
                     ),
                   ),
               ],
@@ -292,10 +293,10 @@ class ProfileScreenState extends State<ProfileScreen> {
                 mainAxisSize: MainAxisSize.min,
                 spacing: 6,
                 children: [
-                  ColorDot(itemColors[e.key] ?? LuviaTheme.line, size: 12),
+                  ColorDot(itemColors[e.key] ?? context.lv.line, size: 12),
                   Text(
                     '${_t.colorLabel(e.key)} ${e.value}',
-                    style: LuviaTheme.label,
+                    style: context.lv.label,
                   ),
                 ],
               ),
@@ -316,12 +317,43 @@ class ProfileScreenState extends State<ProfileScreen> {
     return _t.adviceBalanced;
   }
 
+  Widget _appearanceRow() {
+    final current = LuviaApp.themeModeOf(context);
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(LuviaIcons.palette, color: context.lv.ink, size: 24),
+      title: Text(_t.appearance, style: context.lv.body),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final (mode, icon, label) in [
+            (ThemeMode.system, LuviaIcons.device, _t.themeSystem),
+            (ThemeMode.light, LuviaIcons.sun, _t.themeLight),
+            (ThemeMode.dark, LuviaIcons.moon, _t.themeDark),
+          ])
+            IconButton(
+              tooltip: label,
+              isSelected: mode == current,
+              onPressed: () => LuviaApp.setThemeMode(context, mode),
+              style: IconButton.styleFrom(
+                backgroundColor: mode == current ? context.lv.ink : null,
+                foregroundColor: mode == current
+                    ? context.lv.onInk
+                    : context.lv.inkSoft,
+              ),
+              icon: Icon(icon, size: 22),
+            ),
+        ],
+      ),
+    );
+  }
+
   Widget _languageRow() {
     final current = Localizations.localeOf(context).languageCode;
     return ListTile(
       contentPadding: EdgeInsets.zero,
-      leading: const Icon(LuviaIcons.globe, color: LuviaTheme.ink, size: 24),
-      title: Text(_t.dilLanguage, style: LuviaTheme.body),
+      leading: Icon(LuviaIcons.globe, color: context.lv.ink, size: 24),
+      title: Text(_t.dilLanguage, style: context.lv.body),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         spacing: 8,
@@ -348,7 +380,7 @@ class ProfileScreenState extends State<ProfileScreen> {
   ) => ListTile(
     contentPadding: EdgeInsets.zero,
     leading: Icon(icon, color: color, size: 24),
-    title: Text(label, style: LuviaTheme.body.copyWith(color: color)),
+    title: Text(label, style: context.lv.body.copyWith(color: color)),
     onTap: onTap,
   );
 }

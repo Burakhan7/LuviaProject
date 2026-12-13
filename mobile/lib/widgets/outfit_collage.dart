@@ -43,7 +43,7 @@ class OutfitCollage extends StatelessWidget {
       height: height,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: LuviaTheme.tile,
+        color: context.lv.tile,
         borderRadius: BorderRadius.circular(LuviaTheme.radius),
       ),
       child: Row(

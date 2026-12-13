@@ -102,14 +102,14 @@ class _ItemEditorState extends State<_ItemEditor> {
                             children: [
                               Text(
                                 t.itemName(item),
-                                style: LuviaTheme.section.copyWith(
+                                style: context.lv.section.copyWith(
                                   fontSize: 20,
                                 ),
                               ),
                               if (item.isLayered)
                                 Text(
                                   t.layeredNote,
-                                  style: LuviaTheme.secondary,
+                                  style: context.lv.secondary,
                                 ),
                             ],
                           ),
@@ -126,10 +126,10 @@ class _ItemEditorState extends State<_ItemEditor> {
                     contentPadding: const EdgeInsets.symmetric(horizontal: 20),
                     value: _available,
                     onChanged: (v) => setState(() => _available = v),
-                    title: Text(t.useInOutfits, style: LuviaTheme.body),
+                    title: Text(t.useInOutfits, style: context.lv.body),
                     subtitle: Text(
                       t.useInOutfitsHint,
-                      style: LuviaTheme.secondary,
+                      style: context.lv.secondary,
                     ),
                   ),
                   const Padding(
@@ -182,7 +182,7 @@ class _ItemEditorState extends State<_ItemEditor> {
                 OutlinedButton(
                   onPressed: () => _close(delete: true),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: LuviaTheme.danger,
+                    foregroundColor: context.lv.danger,
                   ),
                   child: Text(t.delete),
                 ),
@@ -204,14 +204,14 @@ class _ItemEditorState extends State<_ItemEditor> {
     initialValue: _category,
     isExpanded: true,
     borderRadius: BorderRadius.circular(LuviaTheme.radius),
-    dropdownColor: LuviaTheme.surface,
+    dropdownColor: context.lv.surface,
     icon: const Icon(LuviaIcons.caretDown, size: 20),
     items: [
       // Listede olmayan bir kategori gelirse de alan boş kalmasın
       for (final c in {...editableCategories, widget.item.category})
         DropdownMenuItem(
           value: c,
-          child: Text(t.categoryLabel(c), style: LuviaTheme.body),
+          child: Text(t.categoryLabel(c), style: context.lv.body),
         ),
     ],
     onChanged: (v) => setState(() => _category = v!),
@@ -221,7 +221,7 @@ class _ItemEditorState extends State<_ItemEditor> {
     padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
     child: Text(
       text,
-      style: LuviaTheme.label.copyWith(
+      style: context.lv.label.copyWith(
         fontSize: 14,
         fontWeight: FontWeight.w600,
       ),
@@ -244,7 +244,7 @@ class _ItemEditorState extends State<_ItemEditor> {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             border: Border.all(
-              color: selected ? LuviaTheme.ink : Colors.transparent,
+              color: selected ? context.lv.ink : Colors.transparent,
               width: 2,
             ),
           ),

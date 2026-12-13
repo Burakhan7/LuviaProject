@@ -1,6 +1,7 @@
 // lib/main.dart
 import 'dart:ui' show PointerDeviceKind;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:firebase_core/firebase_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'firebase_options.dart';
@@ -30,11 +31,20 @@ class LuviaApp extends StatefulWidget {
     context.findAncestorStateOfType<_LuviaAppState>()?.changeLanguage(locale);
   }
 
+  static ThemeMode themeModeOf(BuildContext context) =>
+      context.findAncestorStateOfType<_LuviaAppState>()?._themeMode ??
+      ThemeMode.system;
+
+  static void setThemeMode(BuildContext context, ThemeMode mode) {
+    context.findAncestorStateOfType<_LuviaAppState>()?.changeTheme(mode);
+  }
+
   @override
   State<LuviaApp> createState() => _LuviaAppState();
 }
 
 class _LuviaAppState extends State<LuviaApp> {
+  ThemeMode _themeMode = ThemeMode.system;
   Locale? _locale; // null = cihaz dili (otomatik)
 
   // build içinde kurulursa dil değişince bütün ekranlar sıfırlanır
@@ -43,15 +53,25 @@ class _LuviaAppState extends State<LuviaApp> {
   @override
   void initState() {
     super.initState();
-    _loadLocale();
+    _loadPreferences();
   }
 
-  Future<void> _loadLocale() async {
+  Future<void> _loadPreferences() async {
     final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     final code = prefs.getString('app_locale');
-    if (code != null && mounted) {
-      setState(() => _locale = Locale(code));
-    }
+    setState(() {
+      if (code != null) _locale = Locale(code);
+      _themeMode =
+          ThemeMode.values.asNameMap()[prefs.getString('app_theme')] ??
+          ThemeMode.system;
+    });
+  }
+
+  Future<void> changeTheme(ThemeMode mode) async {
+    setState(() => _themeMode = mode);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('app_theme', mode.name);
   }
 
   Future<void> changeLanguage(Locale locale) async {
@@ -73,15 +93,23 @@ class _LuviaAppState extends State<LuviaApp> {
       supportedLocales: const [Locale('tr'), Locale('en')],
       title: 'Luvia',
       debugShowCheckedModeBanner: false,
-      theme: LuviaTheme.theme,
+      theme: LuviaTheme.light,
+      darkTheme: LuviaTheme.dark,
+      themeMode: _themeMode,
       scrollBehavior: const _DragScrollBehavior(),
       // Tarayıcı ve tablette telefon genişliğinde, ortada dur
-      builder: (_, child) => ColoredBox(
-        color: LuviaTheme.tile,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
-            child: child,
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        // Durum çubuğundaki saat ve ikonlar temaya göre okunur kalsın
+        value: Theme.of(context).brightness == Brightness.dark
+            ? SystemUiOverlayStyle.light
+            : SystemUiOverlayStyle.dark,
+        child: ColoredBox(
+          color: context.lv.backdrop,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: child,
+            ),
           ),
         ),
       ),
@@ -191,8 +219,8 @@ class _MainShellState extends State<MainShell> {
       body: IndexedStack(index: _index, children: _screens),
       bottomNavigationBar: DecoratedBox(
         position: DecorationPosition.foreground,
-        decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: LuviaTheme.line)),
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: context.lv.line)),
         ),
         // Beş sekme dar ekranda sığsın diye etiketler sınırlı büyür
         child: MediaQuery.withClampedTextScaling(

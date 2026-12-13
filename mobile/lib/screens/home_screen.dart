@@ -185,10 +185,10 @@ class HomeScreenState extends State<HomeScreen> {
             if (weather != null)
               '${weather.temp.round()}° ${weather.city ?? ''}'.trim(),
           ].join(' · '),
-          style: LuviaTheme.secondary.copyWith(fontSize: 15),
+          style: context.lv.secondary.copyWith(fontSize: 15),
         ),
         const SizedBox(height: 4),
-        Text(_t.bugunNeGiysek, style: LuviaTheme.title),
+        Text(_t.bugunNeGiysek, style: context.lv.title),
       ],
     );
   }
@@ -197,17 +197,17 @@ class HomeScreenState extends State<HomeScreen> {
     if (_checkingDaily) return const SizedBox(height: 200);
     if (!_dailyOpened) {
       return Panel(
-        color: LuviaTheme.rose,
+        color: context.lv.rose,
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               _t.bugununKombini,
-              style: LuviaTheme.section.copyWith(fontSize: 20),
+              style: context.lv.section.copyWith(fontSize: 20),
             ),
             const SizedBox(height: 6),
-            Text(_t.dailyPrompt, style: LuviaTheme.body),
+            Text(_t.dailyPrompt, style: context.lv.body),
             const SizedBox(height: 20),
             FilledButton(
               onPressed: _openDailyOutfit,
@@ -226,7 +226,7 @@ class HomeScreenState extends State<HomeScreen> {
             height: 340,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: LuviaTheme.tile,
+              color: context.lv.surface,
               borderRadius: BorderRadius.circular(LuviaTheme.radius),
             ),
             child: const CircularProgressIndicator(),
@@ -256,8 +256,8 @@ class HomeScreenState extends State<HomeScreen> {
           children: [
             OutfitCollage(items: outfit.items, height: 340),
             const SizedBox(height: 10),
-            Text(_t.bugununKombini, style: LuviaTheme.section),
-            Text(_t.itemNames(outfit.items), style: LuviaTheme.secondary),
+            Text(_t.bugununKombini, style: context.lv.section),
+            Text(_t.itemNames(outfit.items), style: context.lv.secondary),
           ],
         );
       },
@@ -296,11 +296,11 @@ class HomeScreenState extends State<HomeScreen> {
         children: [
           Row(
             children: [
-              Expanded(child: Text(_tip(f), style: LuviaTheme.label)),
+              Expanded(child: Text(_tip(f), style: context.lv.label)),
               const SizedBox(width: 12),
               Text(
                 '${f.minTemp.round()}° / ${f.maxTemp.round()}°',
-                style: LuviaTheme.label.copyWith(color: LuviaTheme.inkSoft),
+                style: context.lv.label.copyWith(color: context.lv.inkSoft),
               ),
             ],
           ),
@@ -314,7 +314,7 @@ class HomeScreenState extends State<HomeScreen> {
                     children: [
                       Text(
                         '${s.hour.toString().padLeft(2, '0')}:00',
-                        style: LuviaTheme.secondary.copyWith(fontSize: 12),
+                        style: context.lv.secondary.copyWith(fontSize: 12),
                       ),
                       const SizedBox(height: 6),
                       Icon(
@@ -324,11 +324,11 @@ class HomeScreenState extends State<HomeScreen> {
                         semanticLabel: _conditionLabel(s.condition),
                       ),
                       const SizedBox(height: 6),
-                      Text('${s.temp.round()}°', style: LuviaTheme.label),
+                      Text('${s.temp.round()}°', style: context.lv.label),
                       if (s.pop >= 20)
                         Text(
                           _t.rainChance(s.pop),
-                          style: LuviaTheme.secondary.copyWith(fontSize: 12),
+                          style: context.lv.secondary.copyWith(fontSize: 12),
                         ),
                     ],
                   ),
@@ -353,7 +353,7 @@ class HomeScreenState extends State<HomeScreen> {
       switch (condition) {
         'Rain' || 'Drizzle' => (LuviaIcons.rainFill, const Color(0xFF4F7FB8)),
         'Snow' => (LuviaIcons.snowFill, const Color(0xFF7FA6C9)),
-        'Thunderstorm' => (LuviaIcons.stormFill, const Color(0xFF5B5873)),
+        'Thunderstorm' => (LuviaIcons.stormFill, const Color(0xFF8580A6)),
         'Clear' =>
           hour >= 6 && hour < 19
               ? (LuviaIcons.sunFill, const Color(0xFFE5A52F))
@@ -381,7 +381,7 @@ class HomeScreenState extends State<HomeScreen> {
     padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
     child: Row(
       children: [
-        Expanded(child: Text(text, style: LuviaTheme.secondary)),
+        Expanded(child: Text(text, style: context.lv.secondary)),
         const SizedBox(width: 8),
         TextButton(onPressed: onTap, child: Text(action)),
       ],
@@ -397,7 +397,7 @@ class HomeScreenState extends State<HomeScreen> {
         padding: const EdgeInsets.fromLTRB(20, 0, 8, 4),
         child: Row(
           children: [
-            Expanded(child: Text(_t.sonEklenenler, style: LuviaTheme.section)),
+            Expanded(child: Text(_t.sonEklenenler, style: context.lv.section)),
             if (items.isNotEmpty)
               TextButton(
                 onPressed: widget.onOpenWardrobe,
@@ -434,14 +434,14 @@ class HomeScreenState extends State<HomeScreen> {
     label: _t.fotografEkle,
     child: DecoratedBox(
       decoration: BoxDecoration(
-        color: LuviaTheme.primarySoft,
+        color: context.lv.primarySoft,
         borderRadius: BorderRadius.circular(12),
       ),
-      child: const Center(
+      child: Center(
         child: CircleAvatar(
           radius: 26,
-          backgroundColor: LuviaTheme.primary,
-          foregroundColor: Colors.white,
+          backgroundColor: context.lv.primary,
+          foregroundColor: context.lv.onPrimary,
           child: Icon(LuviaIcons.cameraPlus, size: 26),
         ),
       ),
@@ -468,7 +468,7 @@ class HomeScreenState extends State<HomeScreen> {
               label,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: LuviaTheme.label,
+              style: context.lv.label,
             ),
           ],
         ),

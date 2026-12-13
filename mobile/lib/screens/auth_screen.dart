@@ -94,13 +94,13 @@ class _AuthScreenState extends State<AuthScreen> {
               const SizedBox(height: 24),
               Text(
                 _isLogin ? _t.welcomeBack : _t.createAccount,
-                style: LuviaTheme.title,
+                style: context.lv.title,
               ),
               if (!_isLogin && _auth.isGuest) ...[
                 const SizedBox(height: 6),
                 Text(
                   _t.secureAccountDesc,
-                  style: LuviaTheme.secondary.copyWith(fontSize: 15),
+                  style: context.lv.secondary.copyWith(fontSize: 15),
                 ),
               ],
               const SizedBox(height: 28),
