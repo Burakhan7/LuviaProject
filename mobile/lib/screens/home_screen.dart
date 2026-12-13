@@ -1,20 +1,24 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:mobile/services/weather_service.dart';
-import '../models/wardrobe_item.dart';
-import '../models/outfit.dart';
-import '../services/api_service.dart';
-import '../theme.dart';
-import '../services/auth_service.dart';
-import '../widgets/outfit_card.dart' show OutfitCard, OutfitCardGrid;
-import 'auth_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../l10n/app_localizations.dart';
+import '../models/outfit.dart';
+import '../models/wardrobe_item.dart';
+import '../services/api_service.dart';
+import '../services/auth_service.dart';
+import '../services/weather_service.dart';
+import '../theme.dart';
+import '../utils/luvia_icons.dart';
+import '../utils/wardrobe_labels.dart';
+import '../widgets/common.dart';
+import '../widgets/outfit_collage.dart';
+import 'auth_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  final void Function(int)? onNavigateToTab;
-  const HomeScreen({super.key, this.onNavigateToTab});
+  final VoidCallback? onOpenWardrobe;
+  final VoidCallback? onAddItem;
+
+  const HomeScreen({super.key, this.onOpenWardrobe, this.onAddItem});
 
   @override
   State<HomeScreen> createState() => HomeScreenState();
@@ -23,44 +27,47 @@ class HomeScreen extends StatefulWidget {
 class HomeScreenState extends State<HomeScreen> {
   final _api = ApiService();
   final _weather = WeatherService();
+  final _auth = AuthService();
+
   late Future<List<WardrobeItem>> _wardrobeFuture;
-  Future<OutfitResult>? _outfitFuture;
+  late Future<void> _weatherReady;
+  Future<Outfit?>? _dailyFuture;
 
   WeatherResult? _currentWeather;
-  DailyForecast? _todayForecast; // ← YENİ
-  WeatherStatus? _forecastStatus; // ← YENİ: neden yok, onu bilelim
-  final _auth = AuthService();
-  Future<Outfit?>? _dailyOutfitFuture;
+  DailyForecast? _forecast;
+  WeatherStatus? _forecastStatus; // tahmin yoksa nedeni
   bool _dailyOpened = false;
   bool _checkingDaily = true;
+
+  AppLocalizations get _t => AppLocalizations.of(context)!;
 
   @override
   void initState() {
     super.initState();
-    _wardrobeFuture = _api.getWardrobe();
-    _loadWeather();
+    _wardrobeFuture = _api.getWardrobe()..ignore();
+    _weatherReady = _loadWeather();
     _checkDailyStatus();
   }
 
   Future<void> _loadWeather() async {
-    final outcome = await _weather.getWeather();
-    final forecastOutcome = await _weather.getTodayForecast();
-    if (mounted) {
-      setState(() {
-        _currentWeather = outcome.result;
-        _todayForecast = forecastOutcome.forecast;
-        _forecastStatus = forecastOutcome.status;
-      });
-    }
+    final now = await _weather.getWeather();
+    final today = await _weather.getTodayForecast();
+    if (!mounted) return;
+    setState(() {
+      _currentWeather = now.result;
+      _forecast = today.forecast;
+      _forecastStatus = today.status;
+    });
   }
 
   void refresh() {
     setState(() {
-      _wardrobeFuture = _api.getWardrobe();
+      _wardrobeFuture = _api.getWardrobe()..ignore();
     });
   }
 
-  // Varsayılan bağlamla kombin öner
+  // ── Günün kombini ──
+
   String _todayKey() {
     final now = DateTime.now();
     return '${now.year}-${now.month}-${now.day}';
@@ -68,44 +75,33 @@ class HomeScreenState extends State<HomeScreen> {
 
   Future<void> _checkDailyStatus() async {
     final prefs = await SharedPreferences.getInstance();
-    final savedDate = prefs.getString('daily_outfit_date');
     if (!mounted) return;
-    if (savedDate == _todayKey()) {
-      setState(() {
-        _dailyOpened = true;
-        _checkingDaily = false;
-      });
-      _loadDailyOutfit();
-    } else {
-      setState(() {
-        _dailyOpened = false;
-        _checkingDaily = false;
-      });
-    }
+    setState(() {
+      _dailyOpened = prefs.getString('daily_outfit_date') == _todayKey();
+      _checkingDaily = false;
+    });
+    if (_dailyOpened) _loadDailyOutfit();
   }
 
   void _loadDailyOutfit() {
-    final season =
-        _todayForecast?.season ??
-        _currentWeather?.season ??
-        WeatherService.seasonFromMonth();
-    double? mn, mx;
-    String? cond;
-    if (_todayForecast != null) {
-      final (a, b, c) = _todayForecast!.dayRange(); // 8-21 tüm gün
-      mn = a;
-      mx = b;
-      cond = c;
-    }
     setState(() {
-      _dailyOutfitFuture = _api.getDailyOutfit(
-        season,
-        'Casual',
-        minTemp: mn,
-        maxTemp: mx,
-        condition: cond,
-      );
+      _dailyFuture = _fetchDailyOutfit()..ignore();
     });
+  }
+
+  Future<Outfit?> _fetchDailyOutfit() async {
+    // Kombin havaya göre seçiliyor; hava gecikirse de çok bekletme
+    await _weatherReady.timeout(const Duration(seconds: 5), onTimeout: () {});
+    final range = _forecast?.dayRange();
+    return _api.getDailyOutfit(
+      _forecast?.season ??
+          _currentWeather?.season ??
+          WeatherService.seasonFromMonth(),
+      'Casual',
+      minTemp: range?.$1,
+      maxTemp: range?.$2,
+      condition: range?.$3,
+    );
   }
 
   Future<void> _openDailyOutfit() async {
@@ -116,179 +112,56 @@ class HomeScreenState extends State<HomeScreen> {
     _loadDailyOutfit();
   }
 
-  String _greetingText(BuildContext context) {
-    final t = AppLocalizations.of(context)!;
-    final h = DateTime.now().hour;
-    if (6 < h && h < 12) return t.greetingMorning;
-    if (h > 12 && h < 18) return t.greetingDay;
-    return t.greetingEvening;
-  }
-
-  Widget _guestBanner(int itemCount) {
-    // Sadece misafirse göster; gerçek kullanıcıya hiç gösterme
-    if (!_auth.isGuest) return const SizedBox.shrink();
-
-    // Kıyafet sayısına göre mesaj tonu artar
-    String msg;
-    Color bgColor;
-    if (itemCount == 0) {
-      msg = AppLocalizations.of(context)!.guestMode;
-      bgColor = LuviaTheme.primary.withValues(alpha: 0.08);
-    } else if (itemCount < 10) {
-      msg = AppLocalizations.of(context)!.guestItemsWarn(itemCount);
-      bgColor = Colors.orange.withValues(alpha: 0.12);
-    } else {
-      msg = AppLocalizations.of(context)!.guestItemsCollected(itemCount);
-      bgColor = Colors.red.withValues(alpha: 0.10);
-    }
-
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(top: 12),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.info_outline, size: 20, color: LuviaTheme.primary),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              msg,
-              style: const TextStyle(fontSize: 12.5, color: Colors.black87),
-            ),
-          ),
-          const SizedBox(width: 8),
-          FilledButton(
-            onPressed: _openAuth,
-            style: FilledButton.styleFrom(
-              backgroundColor: LuviaTheme.primary,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
-              minimumSize: Size.zero,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
-            child: Text(
-              AppLocalizations.of(context)!.kaydolVeyaGiris,
-              style: TextStyle(fontSize: 13),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  // ── Eylemler ──
 
   Future<void> _openAuth() async {
     await Navigator.of(
       context,
-    ).push(MaterialPageRoute(builder: (_) => const AuthScreen()));
-    // Kayıt/giriş sonrası dönünce ekranı tazele (banner kaybolsun, veriler güncellensin)
-    if (mounted) {
-      setState(() {
-        _wardrobeFuture = _api.getWardrobe();
-      });
-    }
+    ).push(MaterialPageRoute<void>(builder: (_) => const AuthScreen()));
+    if (mounted) refresh();
   }
+
+  Future<void> _requestLocation() async {
+    switch (_forecastStatus) {
+      case WeatherStatus.serviceDisabled:
+        await Geolocator.openLocationSettings();
+      case WeatherStatus.deniedForever:
+        await Geolocator.openAppSettings();
+      default:
+        await Geolocator.requestPermission();
+    }
+    if (mounted) _weatherReady = _loadWeather();
+  }
+
+  String get _greeting {
+    final h = DateTime.now().hour;
+    if (h >= 5 && h < 12) return _t.greetingMorning;
+    if (h >= 12 && h < 18) return _t.greetingDay;
+    return _t.greetingEvening;
+  }
+
+  // ── Görünüm ──
 
   @override
   Widget build(BuildContext context) {
     return SafeArea(
+      bottom: false,
       child: FutureBuilder<List<WardrobeItem>>(
         future: _wardrobeFuture,
         builder: (context, snap) {
-          final items = snap.data ?? [];
           return ListView(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+            padding: const EdgeInsets.only(top: 20, bottom: 32),
             children: [
-              // Başlık
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'Luvia',
-                    style: TextStyle(
-                      fontSize: 26,
-                      fontStyle: FontStyle.italic,
-                      fontWeight: FontWeight.bold,
-                      color: LuviaTheme.primary,
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () {},
-                    icon: const Icon(Icons.notifications_none_rounded),
-                    style: IconButton.styleFrom(backgroundColor: Colors.white),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Text(
-                    _greetingText(context),
-                    style: const TextStyle(fontSize: 15, color: Colors.black54),
-                  ),
-                  if (_currentWeather != null) ...[
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.wb_sunny_outlined,
-                            size: 14,
-                            color: LuviaTheme.primary,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            '${_currentWeather!.temp.round()}°  ${_currentWeather!.city ?? ""}',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: Colors.black87,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-              _guestBanner(items.length),
-              _forecastCard(), // ← YENİ: bugün hava böyle ilerleyecek
+              _padded(_header()),
               const SizedBox(height: 20),
-              Text(
-                AppLocalizations.of(context)!.bugunNeGiysek,
-                style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 20),
-
-              // HERO — Bugünün Kombini (canlı)
-              _heroCard(),
-              const SizedBox(height: 20),
-
-              // Hızlı aksiyon — Kıyafet Ekle
-              _quickAdd(),
-              const SizedBox(height: 24),
-
-              // Gardırop özeti (küçük, şık)
-              _wardrobeSummary(items),
+              _padded(_dailyOutfit()),
+              ..._weatherSection(),
+              if (_auth.isGuest && snap.hasData) ...[
+                const SizedBox(height: 16),
+                _padded(_guestNotice(snap.data!.length)),
+              ],
               const SizedBox(height: 28),
-
-              // Son eklenenler (en altta)
-              Text(
-                AppLocalizations.of(context)!.sonEklenenler,
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 14),
-              _recent(snap, items),
+              ..._recentSection(snap),
             ],
           );
         },
@@ -296,496 +169,310 @@ class HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _forecastCard() {
-    final f = _todayForecast;
-    if (f == null)
-      return _weatherPermissionCard(); // forecast yoksa hiçbir şey gösterme
+  Widget _padded(Widget child) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: LuviaTheme.gutter),
+    child: child,
+  );
 
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(top: 16),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF6DD5FA), Color(0xFF2980B9)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(
-                Icons.wb_cloudy_outlined,
-                color: Colors.white,
-                size: 20,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                f.city != null
-                    ? AppLocalizations.of(context)!.todayWithCity(f.city!)
-                    : AppLocalizations.of(context)!.todayShort,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 15,
-                ),
-              ),
-              const Spacer(),
-              Text(
-                '${f.minTemp.round()}° / ${f.maxTemp.round()}°',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text(
-            f.richAdvice(context),
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 13,
-              height: 1.5,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _weatherPermissionCard() {
-    // Konum servisi kapalıysa veya izin yoksa davet göster.
-    // Hata/bilinmeyen durumda hiçbir şey gösterme (kullanıcıyı boşuna rahatsız etme).
-    if (_forecastStatus == null || _forecastStatus == WeatherStatus.error) {
-      return const SizedBox.shrink();
-    }
-
-    String msg;
-    if (_forecastStatus == WeatherStatus.serviceDisabled) {
-      msg = 'Konum servisin kapalı. Aç, günün havasına göre kombin önerelim.';
-    } else {
-      msg = 'Konum izni ver, günün gidişatına göre sana kombin önerelim.';
-    }
-
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(top: 16),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: LuviaTheme.primary.withValues(alpha: 0.3)),
-      ),
-      child: Row(
-        children: [
-          const Icon(
-            Icons.location_on_outlined,
-            color: LuviaTheme.primary,
-            size: 28,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  AppLocalizations.of(context)!.havaDurumunaGore,
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  msg,
-                  style: const TextStyle(fontSize: 12, color: Colors.black54),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          FilledButton(
-            onPressed: _requestLocationPermission,
-            style: FilledButton.styleFrom(
-              backgroundColor: LuviaTheme.primary,
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-            ),
-            child: Text(AppLocalizations.of(context)!.izinVer),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _requestLocationPermission() async {
-    if (_forecastStatus == WeatherStatus.serviceDisabled) {
-      // Konum servisi kapalı → sistem ayarlarına yönlendir
-      await Geolocator.openLocationSettings();
-    } else if (_forecastStatus == WeatherStatus.deniedForever) {
-      // Kalıcı red → uygulama ayarlarına
-      await Geolocator.openAppSettings();
-    } else {
-      // Normal red → izin iste
-      await Geolocator.requestPermission();
-    }
-    // Kullanıcı ayarlardan dönünce tekrar dene
-    _loadWeather();
-  }
-
-  Widget _heroCard() {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: const LinearGradient(
-          colors: [LuviaTheme.primary, LuviaTheme.primaryDark],
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: LuviaTheme.primary.withOpacity(0.3),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.auto_awesome, color: Colors.white, size: 24),
-              const SizedBox(width: 8),
-              Text(
-                AppLocalizations.of(context)!.bugununKombini,
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-
-          // Kombin sonucu / buton
-          if (_checkingDaily)
-            const Center(
-              child: Padding(
-                padding: EdgeInsets.all(16),
-                child: CircularProgressIndicator(color: Colors.white),
-              ),
-            )
-          else if (!_dailyOpened)
-            _heroPrompt()
-          else
-            _heroResult(),
-        ],
-      ),
-    );
-  }
-
-  Widget _heroPrompt() {
+  Widget _header() {
+    final weather = _currentWeather;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          AppLocalizations.of(context)!.bugunIcinGardirobuna,
-          style: TextStyle(color: Colors.white.withValues(alpha: 0.85)),
+          [
+            _greeting,
+            if (weather != null)
+              '${weather.temp.round()}° ${weather.city ?? ''}'.trim(),
+          ].join(' · '),
+          style: context.lv.secondary.copyWith(fontSize: 15),
         ),
-        const SizedBox(height: 16),
-        SizedBox(
-          width: double.infinity,
-          child: FilledButton(
-            onPressed: _openDailyOutfit,
-            style: FilledButton.styleFrom(
-              backgroundColor: Colors.white,
-              foregroundColor: LuviaTheme.primary,
-            ),
-            child: Text(AppLocalizations.of(context)!.bugununKombininiGor),
-          ),
-        ),
+        const SizedBox(height: 4),
+        Text(_t.bugunNeGiysek, style: context.lv.title),
       ],
     );
   }
 
-  Widget _heroResult() {
+  Widget _dailyOutfit() {
+    if (_checkingDaily) return const SizedBox(height: 200);
+    if (!_dailyOpened) {
+      return Panel(
+        color: context.lv.rose,
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              _t.bugununKombini,
+              style: context.lv.section.copyWith(fontSize: 20),
+            ),
+            const SizedBox(height: 6),
+            Text(_t.dailyPrompt, style: context.lv.body),
+            const SizedBox(height: 20),
+            FilledButton(
+              onPressed: _openDailyOutfit,
+              child: Text(_t.bugununKombininiGor),
+            ),
+          ],
+        ),
+      );
+    }
+
     return FutureBuilder<Outfit?>(
-      future: _dailyOutfitFuture,
+      future: _dailyFuture,
       builder: (context, snap) {
-        if (snap.connectionState == ConnectionState.waiting) {
-          return const Center(
-            child: Padding(
-              padding: EdgeInsets.all(16),
-              child: CircularProgressIndicator(color: Colors.white),
+        if (snap.connectionState != ConnectionState.done) {
+          return Container(
+            height: 340,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: context.lv.surface,
+              borderRadius: BorderRadius.circular(LuviaTheme.radius),
+            ),
+            child: const CircularProgressIndicator(),
+          );
+        }
+        if (snap.hasError) {
+          return Panel(
+            child: StateMessage(
+              message: _t.dailyError,
+              actionLabel: _t.tryAgain,
+              onAction: _loadDailyOutfit,
             ),
           );
         }
-
         final outfit = snap.data;
         if (outfit == null) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                AppLocalizations.of(context)!.kombinOlusturmakIcin,
-                style: TextStyle(color: Colors.white.withValues(alpha: 0.9)),
-              ),
-              const SizedBox(height: 12),
-              _heroSmallButton('Tekrar Dene', _loadDailyOutfit),
-            ],
+          return Panel(
+            child: StateMessage(
+              message: _t.kombinOlusturmakIcin,
+              actionLabel: _t.tryAgain,
+              onAction: _loadDailyOutfit,
+            ),
           );
         }
-
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(height: 250, child: OutfitCardGrid(items: outfit.items)),
-            const SizedBox(height: 14),
-            Text(
-              AppLocalizations.of(context)!.bugununKombiniHazir,
-              style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.95),
-                fontWeight: FontWeight.w600,
-              ),
-            ),
+            OutfitCollage(items: outfit.items, height: 340),
+            const SizedBox(height: 10),
+            Text(_t.bugununKombini, style: context.lv.section),
+            Text(_t.itemNames(outfit.items), style: context.lv.secondary),
           ],
         );
       },
     );
   }
 
-  Widget _heroSmallButton(String label, VoidCallback onTap) => FilledButton(
-    onPressed: onTap,
-    style: FilledButton.styleFrom(
-      backgroundColor: Colors.white,
-      foregroundColor: LuviaTheme.primary,
-    ),
-    child: Text(label),
+  // ── Hava ──
+
+  List<Widget> _weatherSection() {
+    final forecast = _forecast;
+    if (forecast != null) {
+      return [const SizedBox(height: 24), _padded(_forecastPanel(forecast))];
+    }
+    // Hata durumunda sessiz kal; sadece kullanıcının çözebileceği durumda sor
+    if (_forecastStatus == null || _forecastStatus == WeatherStatus.error) {
+      return const [];
+    }
+    return [
+      const SizedBox(height: 24),
+      _padded(
+        _notice(
+          _forecastStatus == WeatherStatus.serviceDisabled
+              ? _t.locationServiceOff
+              : _t.locationPermissionAsk,
+          _t.izinVer,
+          _requestLocation,
+        ),
+      ),
+    ];
+  }
+
+  Widget _forecastPanel(DailyForecast f) {
+    return Panel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text(_tip(f), style: context.lv.label)),
+              const SizedBox(width: 12),
+              Text(
+                '${f.minTemp.round()}° / ${f.maxTemp.round()}°',
+                style: context.lv.label.copyWith(color: context.lv.inkSoft),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final s in f.slots.take(6))
+                Expanded(
+                  child: Column(
+                    children: [
+                      Text(
+                        '${s.hour.toString().padLeft(2, '0')}:00',
+                        style: context.lv.secondary.copyWith(fontSize: 12),
+                      ),
+                      const SizedBox(height: 6),
+                      Icon(
+                        _conditionIcon(s.condition, s.hour).$1,
+                        size: 26,
+                        color: _conditionIcon(s.condition, s.hour).$2,
+                        semanticLabel: _conditionLabel(s.condition),
+                      ),
+                      const SizedBox(height: 6),
+                      Text('${s.temp.round()}°', style: context.lv.label),
+                      if (s.pop >= 20)
+                        Text(
+                          _t.rainChance(s.pop),
+                          style: context.lv.secondary.copyWith(fontSize: 12),
+                        ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _tip(DailyForecast f) {
+    final rainy = f.slots.any((s) => s.pop >= 40);
+    if (rainy) return f.minTemp < 16 ? _t.tipUmbrellaJacket : _t.tipUmbrella;
+    if (f.maxTemp < 10) return _t.tipHeavy;
+    if (f.minTemp < 16) return _t.tipLightJacket;
+    if (f.maxTemp > 26) return _t.tipLight;
+    return _t.tipNice;
+  }
+
+  (IconData, Color) _conditionIcon(String condition, int hour) =>
+      switch (condition) {
+        'Rain' || 'Drizzle' => (LuviaIcons.rainFill, const Color(0xFF4F7FB8)),
+        'Snow' => (LuviaIcons.snowFill, const Color(0xFF7FA6C9)),
+        'Thunderstorm' => (LuviaIcons.stormFill, const Color(0xFF8580A6)),
+        'Clear' =>
+          hour >= 6 && hour < 19
+              ? (LuviaIcons.sunFill, const Color(0xFFE5A52F))
+              : (LuviaIcons.moonFill, const Color(0xFF7A6BA8)),
+        _ => (LuviaIcons.cloudFill, const Color(0xFFA9A3B5)),
+      };
+
+  String _conditionLabel(String condition) => switch (condition) {
+    'Rain' || 'Drizzle' => _t.weatherRainy,
+    'Snow' => _t.weatherSnowy,
+    'Thunderstorm' => _t.weatherStorm,
+    'Clear' => _t.weatherClear,
+    _ => _t.weatherCloudy,
+  };
+
+  // ── Misafir ve bildirim satırları ──
+
+  Widget _guestNotice(int count) => _notice(
+    count == 0 ? _t.guestMode : _t.guestItemsWarn(count),
+    _t.register,
+    _openAuth,
   );
 
-  Widget _quickAdd() {
-    return GestureDetector(
-      onTap: () => widget.onNavigateToTab?.call(1), // Galeri sekmesi
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 12),
-          ],
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: LuviaTheme.bgTop,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: const Icon(Icons.add_a_photo, color: LuviaTheme.primary),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    AppLocalizations.of(context)!.yeniBirSey,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  Text(
-                    AppLocalizations.of(context)!.dolabinaEkleKombinlerde,
-                    style: const TextStyle(fontSize: 12, color: Colors.black54),
-                  ),
-                ],
-              ),
-            ),
-            const Icon(Icons.chevron_right, color: Colors.black38),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _wardrobeSummary(List<WardrobeItem> items) {
-    final total = items.length;
-    final ust = items
-        .where(
-          (i) =>
-              i.kind == 'Clothing' &&
-              {
-                'TShirt',
-                'Shirt',
-                'Sweater',
-                'Hoodie',
-                'Cardigan',
-                'Jacket',
-                'Coat',
-                'Blazer',
-              }.contains(i.category),
-        )
-        .length;
-    final alt = items
-        .where(
-          (i) =>
-              i.kind == 'Clothing' &&
-              {
-                'Jeans',
-                'Pants',
-                'Shorts',
-                'Skirt',
-                'Sweatpants',
-              }.contains(i.category),
-        )
-        .length;
-    final ayakkabi = items.where((i) => i.kind == 'Shoes').length;
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 12),
-        ],
-      ),
-      child: Row(
-        children: [
-          _summaryStat('$total', AppLocalizations.of(context)!.total),
-          _summaryDivider(),
-          _summaryStat('$ust', AppLocalizations.of(context)!.upper),
-          _summaryDivider(),
-          _summaryStat('$alt', AppLocalizations.of(context)!.lower),
-          _summaryDivider(),
-          _summaryStat('$ayakkabi', AppLocalizations.of(context)!.shoes),
-        ],
-      ),
-    );
-  }
-
-  Widget _summaryStat(String value, String label) => Expanded(
-    child: Column(
+  Widget _notice(String text, String action, VoidCallback onTap) => Panel(
+    padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+    child: Row(
       children: [
-        Text(
-          value,
-          style: const TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-            color: LuviaTheme.primary,
-          ),
-        ),
-        Text(
-          label,
-          style: const TextStyle(fontSize: 11, color: Colors.black54),
-        ),
+        Expanded(child: Text(text, style: context.lv.secondary)),
+        const SizedBox(width: 8),
+        TextButton(onPressed: onTap, child: Text(action)),
       ],
     ),
   );
 
-  Widget _summaryDivider() =>
-      Container(width: 1, height: 30, color: Colors.black12);
+  // ── Son eklenenler ──
 
-  Widget _recent(AsyncSnapshot snap, List<WardrobeItem> items) {
-    if (snap.connectionState == ConnectionState.waiting) {
-      return const Center(
-        child: Padding(
-          padding: EdgeInsets.all(20),
-          child: CircularProgressIndicator(),
-        ),
-      );
-    }
-    if (items.isEmpty) {
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Column(
+  List<Widget> _recentSection(AsyncSnapshot<List<WardrobeItem>> snap) {
+    final items = snap.data ?? const <WardrobeItem>[];
+    return [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 8, 4),
+        child: Row(
           children: [
-            const Icon(Icons.checkroom, size: 36, color: Colors.black26),
-            const SizedBox(height: 8),
+            Expanded(child: Text(_t.sonEklenenler, style: context.lv.section)),
+            if (items.isNotEmpty)
+              TextButton(
+                onPressed: widget.onOpenWardrobe,
+                child: Text(_t.seeAll),
+              ),
+          ],
+        ),
+      ),
+      if (snap.hasError)
+        StateMessage.error(context, refresh)
+      else
+        SizedBox(
+          height: 108 + MediaQuery.textScalerOf(context).scale(44),
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: LuviaTheme.gutter),
+            children: [
+              _addCard(),
+              for (final item in items.take(10)) _recentCard(item),
+            ],
+          ),
+        ),
+    ];
+  }
+
+  Widget _recentCard(WardrobeItem item) => _stripCard(
+    onTap: widget.onOpenWardrobe,
+    label: _t.itemName(item),
+    child: ItemTile(item, cacheWidth: 300),
+  );
+
+  Widget _addCard() => _stripCard(
+    onTap: widget.onAddItem,
+    label: _t.fotografEkle,
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: context.lv.primarySoft,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Center(
+        child: CircleAvatar(
+          radius: 26,
+          backgroundColor: context.lv.primary,
+          foregroundColor: context.lv.onPrimary,
+          child: Icon(LuviaIcons.cameraPlus, size: 26),
+        ),
+      ),
+    ),
+  );
+
+  Widget _stripCard({
+    required VoidCallback? onTap,
+    required String label,
+    required Widget child,
+  }) => Padding(
+    padding: const EdgeInsets.only(right: 12),
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: SizedBox(
+        width: 100,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(width: 100, height: 100, child: child),
+            const SizedBox(height: 6),
             Text(
-              AppLocalizations.of(context)!.henuzKiyafetEklemedin,
-              style: const TextStyle(color: Colors.black54),
+              label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: context.lv.label,
             ),
           ],
         ),
-      );
-    }
-    return SizedBox(
-      height: 130,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: items.length > 10 ? 10 : items.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 10),
-        itemBuilder: (_, i) {
-          final item = items[i];
-          return Container(
-            width: 90,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.04),
-                  blurRadius: 10,
-                ),
-              ],
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: item.processedImageUrl != null
-                      ? CachedNetworkImage(
-                          imageUrl: item.processedImageUrl!,
-                          fit: BoxFit.cover,
-                          memCacheWidth:
-                              300, // gösterilecek boyutta cache — bellek + hız
-                          placeholder: (context, url) =>
-                              Container(color: LuviaTheme.bgTop),
-                          errorWidget: (context, url, error) =>
-                              const Icon(Icons.checkroom),
-                        )
-                      : Container(
-                          color: LuviaTheme.bgTop,
-                          child: const Icon(
-                            Icons.checkroom,
-                            color: LuviaTheme.primary,
-                          ),
-                        ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(6),
-                  child: Text(
-                    '${item.color} ${item.category}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 10),
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
       ),
-    );
-  }
+    ),
+  );
 }

@@ -119,19 +119,19 @@ abstract class AppLocalizations {
   /// No description provided for @guestMode.
   ///
   /// In en, this message translates to:
-  /// **'You\'re in guest mode. Sign up or log in to keep your clothes permanently.'**
+  /// **'You are browsing as a guest. Create an account to keep your clothes.'**
   String get guestMode;
 
   /// No description provided for @guestItemsWarn.
   ///
   /// In en, this message translates to:
-  /// **'You have {count} items. They may be lost if you don\'t sign up — secure your account.'**
+  /// **'You have {count} items. Create an account so you don\'t lose them.'**
   String guestItemsWarn(int count);
 
   /// No description provided for @guestItemsCollected.
   ///
   /// In en, this message translates to:
-  /// **'You\'ve collected {count} items! Sign up now so you don\'t lose them.'**
+  /// **'You have {count} items. Create an account so you don\'t lose them.'**
   String guestItemsCollected(int count);
 
   /// No description provided for @signUpOrLogin.
@@ -215,7 +215,7 @@ abstract class AppLocalizations {
   /// No description provided for @tryAgain.
   ///
   /// In en, this message translates to:
-  /// **'Try Again'**
+  /// **'Try again'**
   String get tryAgain;
 
   /// No description provided for @todayOutfitReady.
@@ -245,13 +245,13 @@ abstract class AppLocalizations {
   /// No description provided for @upper.
   ///
   /// In en, this message translates to:
-  /// **'Upper'**
+  /// **'Tops'**
   String get upper;
 
   /// No description provided for @lower.
   ///
   /// In en, this message translates to:
-  /// **'Lower'**
+  /// **'Bottoms'**
   String get lower;
 
   /// No description provided for @shoes.
@@ -269,7 +269,7 @@ abstract class AppLocalizations {
   /// No description provided for @kaydolVeyaGiris.
   ///
   /// In en, this message translates to:
-  /// **'Sign Up or Log In'**
+  /// **'Sign up or log in'**
   String get kaydolVeyaGiris;
 
   /// No description provided for @bugunNeGiysek.
@@ -281,25 +281,25 @@ abstract class AppLocalizations {
   /// No description provided for @sonEklenenler.
   ///
   /// In en, this message translates to:
-  /// **'Recently Added'**
+  /// **'Recently added'**
   String get sonEklenenler;
 
   /// No description provided for @havaDurumunaGore.
   ///
   /// In en, this message translates to:
-  /// **'Weather-based suggestion'**
+  /// **'Weather-based outfits'**
   String get havaDurumunaGore;
 
   /// No description provided for @izinVer.
   ///
   /// In en, this message translates to:
-  /// **'Grant Permission'**
+  /// **'Allow'**
   String get izinVer;
 
   /// No description provided for @bugununKombini.
   ///
   /// In en, this message translates to:
-  /// **'Today\'s Outfit'**
+  /// **'Today\'s outfit'**
   String get bugununKombini;
 
   /// No description provided for @bugunIcinGardirobuna.
@@ -311,7 +311,7 @@ abstract class AppLocalizations {
   /// No description provided for @bugununKombininiGor.
   ///
   /// In en, this message translates to:
-  /// **'See Today\'s Outfit'**
+  /// **'Show the outfit'**
   String get bugununKombininiGor;
 
   /// No description provided for @kombinOlusturmakIcin.
@@ -383,7 +383,7 @@ abstract class AppLocalizations {
   /// No description provided for @gardirobum.
   ///
   /// In en, this message translates to:
-  /// **'My Wardrobe'**
+  /// **'My wardrobe'**
   String get gardirobum;
 
   /// No description provided for @gardirobunBos.
@@ -395,43 +395,43 @@ abstract class AppLocalizations {
   /// No description provided for @ilkKiyafetiniEkle.
   ///
   /// In en, this message translates to:
-  /// **'Add your first item and Luvia will start suggesting outfits for you. Full-body or single item, it doesn\'t matter.'**
+  /// **'Take a photo of one item or your whole outfit. We clean up the background.'**
   String get ilkKiyafetiniEkle;
 
   /// No description provided for @fotografEkle.
   ///
   /// In en, this message translates to:
-  /// **'Add Photo'**
+  /// **'Add photo'**
   String get fotografEkle;
 
   /// No description provided for @musaitDegil.
   ///
   /// In en, this message translates to:
-  /// **'Unavailable'**
+  /// **'Not in outfits'**
   String get musaitDegil;
 
   /// No description provided for @buBaglamIcin.
   ///
   /// In en, this message translates to:
-  /// **'We\'ve shown enough suggestions for this context'**
+  /// **'That is all we have for these choices. Try another occasion or season.'**
   String get buBaglamIcin;
 
   /// No description provided for @konumIzni.
   ///
   /// In en, this message translates to:
-  /// **'Location Permission'**
+  /// **'Location permission'**
   String get konumIzni;
 
   /// No description provided for @ayarlariAc.
   ///
   /// In en, this message translates to:
-  /// **'Open Settings'**
+  /// **'Open settings'**
   String get ayarlariAc;
 
   /// No description provided for @kombinOner.
   ///
   /// In en, this message translates to:
-  /// **'Suggest an Outfit'**
+  /// **'Suggest an outfit'**
   String get kombinOner;
 
   /// No description provided for @kombininHazirOlsun.
@@ -443,7 +443,7 @@ abstract class AppLocalizations {
   /// No description provided for @buBaglamaUygun.
   ///
   /// In en, this message translates to:
-  /// **'No suitable outfit found for this context.'**
+  /// **'No outfit fits these choices.'**
   String get buBaglamaUygun;
 
   /// No description provided for @degerlendirmeIcinEn.
@@ -455,7 +455,7 @@ abstract class AppLocalizations {
   /// No description provided for @kombinStudyosu.
   ///
   /// In en, this message translates to:
-  /// **'Outfit Studio'**
+  /// **'Outfit studio'**
   String get kombinStudyosu;
 
   /// No description provided for @degerlendir.
@@ -491,7 +491,7 @@ abstract class AppLocalizations {
   /// No description provided for @hesabimiSil.
   ///
   /// In en, this message translates to:
-  /// **'Delete My Account'**
+  /// **'Delete my account'**
   String get hesabimiSil;
 
   /// No description provided for @hesabinVeTum.
@@ -509,19 +509,19 @@ abstract class AppLocalizations {
   /// No description provided for @gardirobun.
   ///
   /// In en, this message translates to:
-  /// **'Your Wardrobe'**
+  /// **'Your wardrobe'**
   String get gardirobun;
 
   /// No description provided for @renkPaletin.
   ///
   /// In en, this message translates to:
-  /// **'Your Color Palette'**
+  /// **'Your colors'**
   String get renkPaletin;
 
   /// No description provided for @dilLanguage.
   ///
   /// In en, this message translates to:
-  /// **'Language / Dil'**
+  /// **'Language'**
   String get dilLanguage;
 
   /// No description provided for @turkce.
@@ -533,7 +533,7 @@ abstract class AppLocalizations {
   /// No description provided for @cikisYap2.
   ///
   /// In en, this message translates to:
-  /// **'Log Out'**
+  /// **'Log out'**
   String get cikisYap2;
 
   /// No description provided for @luviaV.
@@ -551,25 +551,25 @@ abstract class AppLocalizations {
   /// No description provided for @addSingleTitle.
   ///
   /// In en, this message translates to:
-  /// **'Add Item'**
+  /// **'Single item'**
   String get addSingleTitle;
 
   /// No description provided for @addSingleSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Photo of a single item'**
+  /// **'A photo of one item'**
   String get addSingleSubtitle;
 
   /// No description provided for @captureOutfitTitle.
   ///
   /// In en, this message translates to:
-  /// **'Capture Outfit'**
+  /// **'Full body'**
   String get captureOutfitTitle;
 
   /// No description provided for @captureOutfitSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Full-body photo'**
+  /// **'Adds each piece you are wearing'**
   String get captureOutfitSubtitle;
 
   /// No description provided for @gallery.
@@ -581,7 +581,7 @@ abstract class AppLocalizations {
   /// No description provided for @cameraTutorial.
   ///
   /// In en, this message translates to:
-  /// **'Add clothes here 👕\nMultiple photos at once: 3 full-body, 5 single items 📸'**
+  /// **'Add your clothes here.\nPick up to 3 full-body or 5 single-item photos at once.'**
   String get cameraTutorial;
 
   /// No description provided for @capture.
@@ -617,19 +617,19 @@ abstract class AppLocalizations {
   /// No description provided for @environment.
   ///
   /// In en, this message translates to:
-  /// **'Environment'**
+  /// **'Occasion'**
   String get environment;
 
   /// No description provided for @colorPreference.
   ///
   /// In en, this message translates to:
-  /// **'Color preference'**
+  /// **'Color'**
   String get colorPreference;
 
   /// No description provided for @stylePreference.
   ///
   /// In en, this message translates to:
-  /// **'Style preference'**
+  /// **'Style'**
   String get stylePreference;
 
   /// No description provided for @selectSeasonEnv.
@@ -671,13 +671,13 @@ abstract class AppLocalizations {
   /// No description provided for @seasonMid.
   ///
   /// In en, this message translates to:
-  /// **'Mid-Season'**
+  /// **'Mid-season'**
   String get seasonMid;
 
   /// No description provided for @seasonAll.
   ///
   /// In en, this message translates to:
-  /// **'All Seasons'**
+  /// **'All seasons'**
   String get seasonAll;
 
   /// No description provided for @formalityHome.
@@ -695,7 +695,7 @@ abstract class AppLocalizations {
   /// No description provided for @formalitySmart.
   ///
   /// In en, this message translates to:
-  /// **'Smart'**
+  /// **'Smart casual'**
   String get formalitySmart;
 
   /// No description provided for @formalityBusiness.
@@ -743,7 +743,7 @@ abstract class AppLocalizations {
   /// No description provided for @styleSurprise.
   ///
   /// In en, this message translates to:
-  /// **'Surprise 🎲'**
+  /// **'Surprise'**
   String get styleSurprise;
 
   /// No description provided for @colorBlack.
@@ -851,13 +851,13 @@ abstract class AppLocalizations {
   /// No description provided for @createOutfit.
   ///
   /// In en, this message translates to:
-  /// **'Create Outfit'**
+  /// **'Create outfit'**
   String get createOutfit;
 
   /// No description provided for @suggestAnother.
   ///
   /// In en, this message translates to:
-  /// **'Suggest Another'**
+  /// **'Suggest another'**
   String get suggestAnother;
 
   /// No description provided for @ok.
@@ -869,7 +869,7 @@ abstract class AppLocalizations {
   /// No description provided for @noItemInCategory.
   ///
   /// In en, this message translates to:
-  /// **'No items in {slot} category.'**
+  /// **'No items in {slot} yet'**
   String noItemInCategory(String slot);
 
   /// No description provided for @filterAccessory.
@@ -917,13 +917,13 @@ abstract class AppLocalizations {
   /// No description provided for @adviceBalanced.
   ///
   /// In en, this message translates to:
-  /// **'Your wardrobe looks balanced! Add different colors to increase variety.'**
+  /// **'Your wardrobe is balanced. New colors would add more options.'**
   String get adviceBalanced;
 
   /// No description provided for @adviceEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Your wardrobe is empty. Add a few items to start getting outfit suggestions!'**
+  /// **'Your wardrobe is empty. Add a few items to get outfit suggestions.'**
   String get adviceEmpty;
 
   /// No description provided for @navHome.
@@ -983,13 +983,13 @@ abstract class AppLocalizations {
   /// No description provided for @login.
   ///
   /// In en, this message translates to:
-  /// **'Log In'**
+  /// **'Log in'**
   String get login;
 
   /// No description provided for @register.
   ///
   /// In en, this message translates to:
-  /// **'Sign Up'**
+  /// **'Sign up'**
   String get register;
 
   /// No description provided for @noAccountRegister.
@@ -1031,7 +1031,7 @@ abstract class AppLocalizations {
   /// No description provided for @addClothesFirst.
   ///
   /// In en, this message translates to:
-  /// **'Shall we add an item first? 👕'**
+  /// **'Add a few clothes to your wardrobe first.'**
   String get addClothesFirst;
 
   /// No description provided for @memberItemCount.
@@ -1049,7 +1049,7 @@ abstract class AppLocalizations {
   /// No description provided for @noItemInFilter.
   ///
   /// In en, this message translates to:
-  /// **'No items in \"{filter}\" category'**
+  /// **'Nothing here yet: {filter}'**
   String noItemInFilter(String filter);
 
   /// No description provided for @slotMorning.
@@ -1141,6 +1141,498 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nice weather.'**
   String get tipNice;
+
+  /// No description provided for @catTShirt.
+  ///
+  /// In en, this message translates to:
+  /// **'T-shirt'**
+  String get catTShirt;
+
+  /// No description provided for @catShirt.
+  ///
+  /// In en, this message translates to:
+  /// **'Shirt'**
+  String get catShirt;
+
+  /// No description provided for @catSweater.
+  ///
+  /// In en, this message translates to:
+  /// **'Sweater'**
+  String get catSweater;
+
+  /// No description provided for @catHoodie.
+  ///
+  /// In en, this message translates to:
+  /// **'Hoodie'**
+  String get catHoodie;
+
+  /// No description provided for @catCardigan.
+  ///
+  /// In en, this message translates to:
+  /// **'Cardigan'**
+  String get catCardigan;
+
+  /// No description provided for @catJacket.
+  ///
+  /// In en, this message translates to:
+  /// **'Jacket'**
+  String get catJacket;
+
+  /// No description provided for @catCoat.
+  ///
+  /// In en, this message translates to:
+  /// **'Coat'**
+  String get catCoat;
+
+  /// No description provided for @catBlazer.
+  ///
+  /// In en, this message translates to:
+  /// **'Blazer'**
+  String get catBlazer;
+
+  /// No description provided for @catJeans.
+  ///
+  /// In en, this message translates to:
+  /// **'Jeans'**
+  String get catJeans;
+
+  /// No description provided for @catPants.
+  ///
+  /// In en, this message translates to:
+  /// **'Pants'**
+  String get catPants;
+
+  /// No description provided for @catShorts.
+  ///
+  /// In en, this message translates to:
+  /// **'Shorts'**
+  String get catShorts;
+
+  /// No description provided for @catSkirt.
+  ///
+  /// In en, this message translates to:
+  /// **'Skirt'**
+  String get catSkirt;
+
+  /// No description provided for @catDress.
+  ///
+  /// In en, this message translates to:
+  /// **'Dress'**
+  String get catDress;
+
+  /// No description provided for @catSweatpants.
+  ///
+  /// In en, this message translates to:
+  /// **'Sweatpants'**
+  String get catSweatpants;
+
+  /// No description provided for @catSneakers.
+  ///
+  /// In en, this message translates to:
+  /// **'Sneakers'**
+  String get catSneakers;
+
+  /// No description provided for @catBoots.
+  ///
+  /// In en, this message translates to:
+  /// **'Boots'**
+  String get catBoots;
+
+  /// No description provided for @catHeels.
+  ///
+  /// In en, this message translates to:
+  /// **'Heels'**
+  String get catHeels;
+
+  /// No description provided for @catSandals.
+  ///
+  /// In en, this message translates to:
+  /// **'Sandals'**
+  String get catSandals;
+
+  /// No description provided for @catHat.
+  ///
+  /// In en, this message translates to:
+  /// **'Hat'**
+  String get catHat;
+
+  /// No description provided for @catBag.
+  ///
+  /// In en, this message translates to:
+  /// **'Bag'**
+  String get catBag;
+
+  /// No description provided for @catNecklace.
+  ///
+  /// In en, this message translates to:
+  /// **'Necklace'**
+  String get catNecklace;
+
+  /// No description provided for @catEarrings.
+  ///
+  /// In en, this message translates to:
+  /// **'Earrings'**
+  String get catEarrings;
+
+  /// No description provided for @catRing.
+  ///
+  /// In en, this message translates to:
+  /// **'Ring'**
+  String get catRing;
+
+  /// No description provided for @catBracelet.
+  ///
+  /// In en, this message translates to:
+  /// **'Bracelet'**
+  String get catBracelet;
+
+  /// No description provided for @catWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch'**
+  String get catWatch;
+
+  /// No description provided for @catBrooch.
+  ///
+  /// In en, this message translates to:
+  /// **'Brooch'**
+  String get catBrooch;
+
+  /// No description provided for @errGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Check your connection and try again.'**
+  String get errGeneric;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @category.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get category;
+
+  /// No description provided for @color.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get color;
+
+  /// No description provided for @anyOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Any'**
+  String get anyOption;
+
+  /// No description provided for @skip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get skip;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get seeAll;
+
+  /// No description provided for @addItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get addItem;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @refresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get refresh;
+
+  /// No description provided for @itemAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to your wardrobe'**
+  String get itemAdded;
+
+  /// No description provided for @itemDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get itemDeleted;
+
+  /// No description provided for @deleteItemTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this item?'**
+  String get deleteItemTitle;
+
+  /// No description provided for @deleteItemBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{item} will be permanently removed from your wardrobe.'**
+  String deleteItemBody(String item);
+
+  /// No description provided for @bulkProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding clothes: {current}/{total}'**
+  String bulkProgress(int current, int total);
+
+  /// No description provided for @bulkDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 photo added} other{{count} photos added}}'**
+  String bulkDone(int count);
+
+  /// No description provided for @bulkPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} added, {failed} failed'**
+  String bulkPartial(int count, int failed);
+
+  /// No description provided for @uploadingItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing photo'**
+  String get uploadingItem;
+
+  /// No description provided for @useInOutfits.
+  ///
+  /// In en, this message translates to:
+  /// **'Use in outfits'**
+  String get useInOutfits;
+
+  /// No description provided for @useInOutfitsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off if it is in the laundry or lent out.'**
+  String get useInOutfitsHint;
+
+  /// No description provided for @layeredNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Detected as a layered item'**
+  String get layeredNote;
+
+  /// No description provided for @cardTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap an item to edit it, leave it out of outfits or delete it.'**
+  String get cardTip;
+
+  /// No description provided for @dailyError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load today\'s outfit.'**
+  String get dailyError;
+
+  /// No description provided for @dailyPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s pick an outfit for today from your wardrobe and the weather.'**
+  String get dailyPrompt;
+
+  /// No description provided for @matchPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{score}% match'**
+  String matchPercent(int score);
+
+  /// No description provided for @weatherOn.
+  ///
+  /// In en, this message translates to:
+  /// **'{temp}°, {season}'**
+  String weatherOn(int temp, String season);
+
+  /// No description provided for @weatherHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sets the season for you'**
+  String get weatherHint;
+
+  /// No description provided for @locErrServiceOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is turned off. Turn it on and try again.'**
+  String get locErrServiceOff;
+
+  /// No description provided for @locErrForever.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission is off. You can allow it in settings.'**
+  String get locErrForever;
+
+  /// No description provided for @locErrDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather-based suggestions need location permission.'**
+  String get locErrDenied;
+
+  /// No description provided for @locErrUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t get your location. Try again in a moment.'**
+  String get locErrUnknown;
+
+  /// No description provided for @pickSlot.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose {slot}'**
+  String pickSlot(String slot);
+
+  /// No description provided for @studioSeparates.
+  ///
+  /// In en, this message translates to:
+  /// **'Top and bottom'**
+  String get studioSeparates;
+
+  /// No description provided for @scoreGreat.
+  ///
+  /// In en, this message translates to:
+  /// **'A great outfit'**
+  String get scoreGreat;
+
+  /// No description provided for @scoreOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Not bad'**
+  String get scoreOk;
+
+  /// No description provided for @scoreLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs some work'**
+  String get scoreLow;
+
+  /// No description provided for @studioEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a few items to your wardrobe to build outfits here.'**
+  String get studioEmpty;
+
+  /// No description provided for @goToWardrobe.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to wardrobe'**
+  String get goToWardrobe;
+
+  /// No description provided for @removeItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get removeItem;
+
+  /// No description provided for @guestName.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest'**
+  String get guestName;
+
+  /// No description provided for @pieceCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
+  String pieceCount(int count);
+
+  /// No description provided for @resetSent.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a password reset link to your email.'**
+  String get resetSent;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePassword;
+
+  /// No description provided for @deleteAccountFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete your account. Try again later.'**
+  String get deleteAccountFailed;
+
+  /// No description provided for @rainChance.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String rainChance(int percent);
+
+  /// No description provided for @authWeakPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'That password is too weak. Use at least 6 characters.'**
+  String get authWeakPassword;
+
+  /// No description provided for @authEmailInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'This email is already in use. Try logging in.'**
+  String get authEmailInUse;
+
+  /// No description provided for @authInvalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'That email address is not valid.'**
+  String get authInvalidEmail;
+
+  /// No description provided for @authUserNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no account with this email.'**
+  String get authUserNotFound;
+
+  /// No description provided for @authWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong email or password.'**
+  String get authWrongPassword;
+
+  /// No description provided for @authTooManyRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Try again in a few minutes.'**
+  String get authTooManyRequests;
+
+  /// No description provided for @appearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearance;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Match device'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
 }
 
 class _AppLocalizationsDelegate

@@ -3,9 +3,9 @@
   "greetingMorning": "Günaydın",
   "greetingDay": "İyi günler",
   "greetingEvening": "İyi akşamlar",
-  "guestMode": "Misafir modundasın. Kaydol veya Giriş yap, kıyafetlerini kalıcı olarak sakla.",
-  "guestItemsWarn": "{count} kıyafetin var. Kaydolmazsan kaybolabilir — hesabını güvene al.",
-  "guestItemsCollected": "{count} kıyafet biriktirdin! Bunları kaybetmemek için hemen kaydol.",
+  "guestMode": "Misafir olarak geziyorsun. Hesap açarsan kıyafetlerin saklanır.",
+  "guestItemsWarn": "{count} parçan var. Kaybolmamaları için hesap oluştur.",
+  "guestItemsCollected": "{count} parçan var. Kaybolmamaları için hesap oluştur.",
   "signUpOrLogin": "Kaydol veya Giriş Yap",
   "whatToWear": "Bugün ne giysek?",
   "recentlyAdded": "Son Eklenenler",
@@ -19,7 +19,7 @@
   "todayOutfitDesc": "Bugün için gardırobuna özel bir kombin hazırladık",
   "seeTodayOutfit": "Bugünün Kombinini Gör",
   "addMoreClothes": "Kombin oluşturmak için daha fazla kıyafet ekle",
-  "tryAgain": "Tekrar Dene",
+  "tryAgain": "Tekrar dene",
   "todayOutfitReady": "Bugünün kombini hazır",
   "boughtSomethingNew": "Yeni bir şey mi aldın?",
   "addToWardrobe": "Dolabına ekle, kombinlerde çıksın",
@@ -28,20 +28,20 @@
   "lower": "Alt",
   "shoes": "Ayakkabı",
   "noClothesYet": "Henüz kıyafet eklemedin",
-    "kaydolVeyaGiris": "Kaydol veya Giriş Yap",
+  "kaydolVeyaGiris": "Kaydol veya giriş yap",
   "bugunNeGiysek": "Bugün ne giysek?",
-  "sonEklenenler": "Son Eklenenler",
-  "havaDurumunaGore": "Hava durumuna göre öneri",
-  "izinVer": "İzin Ver",
-  "bugununKombini": "Bugünün Kombini",
+  "sonEklenenler": "Son eklenenler",
+  "havaDurumunaGore": "Havaya göre öneri",
+  "izinVer": "İzin ver",
+  "bugununKombini": "Bugünün kombini",
   "bugunIcinGardirobuna": "Bugün için gardırobuna özel bir kombin hazırladık",
-  "bugununKombininiGor": "Bugünün Kombinini Gör",
+  "bugununKombininiGor": "Kombini göster",
   "kombinOlusturmakIcin": "Kombin oluşturmak için daha fazla kıyafet ekle",
   "bugununKombiniHazir": "Bugünün kombini hazır",
   "yeniBirSey": "Yeni bir şey mi aldın?",
   "dolabinaEkleKombinlerde": "Dolabına ekle, kombinlerde çıksın",
   "henuzKiyafetEklemedin": "Henüz kıyafet eklemedin",
-    "birKiyafeteCift": "Bir kıyafete çift dokunarak kombin önerilerine dahil/hariç edebilirsin ✨",
+  "birKiyafeteCift": "Bir kıyafete çift dokunarak kombin önerilerine dahil/hariç edebilirsin ✨",
   "silmekIcinKiyafete": "Silmek için kıyafete uzun bas 🗑️",
   "cokFazlaFotograf": "Çok fazla fotoğraf",
   "duzenle": "Düzenle",
@@ -49,117 +49,166 @@
   "guncellendi": "Güncellendi",
   "gardirobum": "Gardırobum",
   "gardirobunBos": "Gardırobun boş",
-  "ilkKiyafetiniEkle": "İlk kıyafetini ekle, Luvia senin için kombin önermeye başlasın. Boydan ya da tek parça, fark etmez.",
-  "fotografEkle": "Fotoğraf Ekle",
-  "musaitDegil": "Müsait değil",
-    "buBaglamIcin": "Bu bağlam için yeterince öneri gösterdik",
-  "konumIzni": "Konum İzni",
-  "ayarlariAc": "Ayarları Aç",
-  "kombinOner": "Kombin Öner",
+  "ilkKiyafetiniEkle": "Bir kıyafetinin ya da üzerindekilerin fotoğrafını çek, arka planı biz temizleyelim.",
+  "fotografEkle": "Fotoğraf ekle",
+  "musaitDegil": "Kombinlerde yok",
+  "buBaglamIcin": "Bu seçimler için önerilerimiz bu kadar. Başka bir ortam ya da mevsim dene.",
+  "konumIzni": "Konum izni",
+  "ayarlariAc": "Ayarları aç",
+  "kombinOner": "Kombin öner",
   "kombininHazirOlsun": "Kombinin hazır olsun",
-  "buBaglamaUygun": "Bu bağlama uygun kombin bulunamadı.",
-    "degerlendirmeIcinEn": "Değerlendirme için en az 2 parça seçili olmalı.",
-  "kombinStudyosu": "Kombin Stüdyosu",
+  "buBaglamaUygun": "Bu seçimlere uygun kombin bulamadık.",
+  "degerlendirmeIcinEn": "Değerlendirme için en az 2 parça seçili olmalı.",
+  "kombinStudyosu": "Kombin stüdyosu",
   "degerlendir": "Değerlendir",
   "buKategorideParca": "Bu kategoride parça yok",
-    "cikisYap": "Çıkış yap",
+  "cikisYap": "Çıkış yap",
   "hesabindanCikmakIstedigine": "Hesabından çıkmak istediğine emin misin?",
   "vazgec": "Vazgeç",
-  "hesabimiSil": "Hesabımı Sil",
+  "hesabimiSil": "Hesabımı sil",
   "hesabinVeTum": "Hesabın ve tüm kıyafetlerin kalıcı olarak silinecek. ",
   "guvenlikIcinCikis": "Güvenlik için çıkış yapıp tekrar giriş yaptıktan sonra hesabını silebilirsin.",
   "gardirobun": "Gardırobun",
-  "renkPaletin": "Renk Paletin",
-  "dilLanguage": "Dil / Language",
+  "renkPaletin": "Renklerin",
+  "dilLanguage": "Dil",
   "turkce": "Türkçe",
-  "cikisYap2": "Çıkış Yap",
+  "cikisYap2": "Çıkış yap",
   "luviaV": "Luvia v1.0",
-    "guestItemsWarn": "{count} kıyafetin var. Kaydolmazsan kaybolabilir — hesabını güvene al.",
   "@guestItemsWarn": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
-  "guestItemsCollected": "{count} kıyafet biriktirdin! Bunları kaybetmemek için hemen kaydol.",
   "@guestItemsCollected": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
-  "todayWithCity": "Bugün · {city}",
   "@todayWithCity": {
-    "placeholders": { "city": { "type": "String" } }
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
   },
   "todayShort": "Bugün",
-    "greetingMorning": "Günaydın",
-  "greetingDay": "İyi günler",
-  "greetingEvening": "İyi akşamlar",
-    "guestMode": "Misafir modundasın. Kaydol veya Giriş yap, kıyafetlerini kalıcı olarak sakla.",
-      "addSingleTitle": "Parça Ekle",
-  "addSingleSubtitle": "Tek kıyafetin fotoğrafı",
-  "captureOutfitTitle": "Kombin Yakala",
-  "captureOutfitSubtitle": "Boydan fotoğraf",
+  "addSingleTitle": "Tek parça",
+  "addSingleSubtitle": "Bir kıyafetin fotoğrafı",
+  "captureOutfitTitle": "Boydan",
+  "captureOutfitSubtitle": "Üzerindekileri ayrı ayrı ekler",
   "gallery": "Galeri",
-  "cameraTutorial": "Buradan kıyafet ekle 👕\nAynı anda birden fazla fotoğraf: boydan 3, tek parça 5 📸",
+  "cameraTutorial": "Kıyafetlerini buradan ekle.\nTek seferde 3 boydan ya da 5 tek parça fotoğraf seçebilirsin.",
   "capture": "Çek",
-    "delete": "Sil",
+  "delete": "Sil",
   "tooManyPhotosContent": "En fazla {count} fotoğraf seçebilirsin. Lütfen tekrar seç.",
   "@tooManyPhotosContent": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
-    "useWeather": "Hava durumunu kullan",
+  "useWeather": "Hava durumunu kullan",
   "season": "Mevsim",
   "environment": "Ortam",
-  "colorPreference": "Renk tercihi",
-  "stylePreference": "Stil tercihi",
+  "colorPreference": "Renk",
+  "stylePreference": "Stil",
   "selectSeasonEnv": "Mevsim ve ortamı seç,\ngardırobuna göre sana özel kombin oluşturalım.",
   "hintColorHarmony": "Renk uyumu",
   "hintSeasonAppropriate": "Mevsime uygun",
   "hintPersonalized": "Sana özel",
-    "seasonSummer": "Yaz", "seasonWinter": "Kış", "seasonMid": "Ara Mevsim", "seasonAll": "Tüm Sezon",
-  "formalityHome": "Ev", "formalityCasual": "Günlük", "formalitySmart": "Smart", "formalityBusiness": "İş", "formalityFormal": "Resmi",
-  "styleSporty": "Sportif", "styleStreet": "Sokak", "styleClassic": "Klasik", "styleMinimal": "Minimal", "styleBohemian": "Bohem", "styleSurprise": "Sürpriz 🎲",
-  "colorBlack": "Siyah", "colorWhite": "Beyaz", "colorGray": "Gri", "colorRed": "Kırmızı", "colorBurgundy": "Bordo", "colorOrange": "Turuncu", "colorYellow": "Sarı", "colorGreen": "Yeşil", "colorBlue": "Mavi", "colorNavy": "Lacivert", "colorPurple": "Mor", "colorPink": "Pembe", "colorBrown": "Kahve", "colorBeige": "Bej", "colorCream": "Krem", "colorKhaki": "Haki", "colorTurquoise": "Turkuaz",
-    "createOutfit": "Kombin Oluştur",
-  "suggestAnother": "Başka Öner",
-    "ok": "Tamam",
-      "noItemInCategory": "{slot} kategorisinde parça yok.",
-  "@noItemInCategory": { "placeholders": { "slot": { "type": "String" } } },
-    "filterAccessory": "Aksesuar",
+  "seasonSummer": "Yaz",
+  "seasonWinter": "Kış",
+  "seasonMid": "Ara mevsim",
+  "seasonAll": "Tüm mevsimler",
+  "formalityHome": "Ev",
+  "formalityCasual": "Günlük",
+  "formalitySmart": "Şık günlük",
+  "formalityBusiness": "İş",
+  "formalityFormal": "Resmi",
+  "styleSporty": "Sportif",
+  "styleStreet": "Sokak",
+  "styleClassic": "Klasik",
+  "styleMinimal": "Minimal",
+  "styleBohemian": "Bohem",
+  "styleSurprise": "Sürpriz",
+  "colorBlack": "Siyah",
+  "colorWhite": "Beyaz",
+  "colorGray": "Gri",
+  "colorRed": "Kırmızı",
+  "colorBurgundy": "Bordo",
+  "colorOrange": "Turuncu",
+  "colorYellow": "Sarı",
+  "colorGreen": "Yeşil",
+  "colorBlue": "Mavi",
+  "colorNavy": "Lacivert",
+  "colorPurple": "Mor",
+  "colorPink": "Pembe",
+  "colorBrown": "Kahverengi",
+  "colorBeige": "Bej",
+  "colorCream": "Krem",
+  "colorKhaki": "Haki",
+  "colorTurquoise": "Turkuaz",
+  "createOutfit": "Kombin oluştur",
+  "suggestAnother": "Başka öner",
+  "ok": "Tamam",
+  "noItemInCategory": "Bu kategoride parça yok: {slot}",
+  "@noItemInCategory": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "filterAccessory": "Aksesuar",
   "filterJewelry": "Takı",
-    "adviceNoLower": "Alt giyimin yok. Pantolon ya da etek ekleyince kombin çeşitliliğin artar.",
-  "adviceMoreUpper": "Daha fazla üst giyim eklersen kombin seçeneklerin katlanır.",
-    "filterDress": "Elbise",
   "adviceNoLower": "Alt giyimin yok. Pantolon ya da etek ekleyince kombin çeşitliliğin artar.",
   "adviceMoreUpper": "Daha fazla üst giyim eklersen kombin seçeneklerin katlanır.",
+  "filterDress": "Elbise",
   "adviceNoShoes": "Ayakkabın yok. Bir çift ekle, kombinlerin tamamlansın.",
   "adviceNoUpper": "Hiç üst giyimin yok. Birkaç tişört ya da gömlek ekle, kombinler oluşsun.",
-  "adviceBalanced": "Gardırobun dengeli görünüyor! Farklı renkler ekleyerek çeşitliliği artırabilirsin.",
-    "adviceEmpty": "Gardırobun boş. Birkaç kıyafet ekle, kombin önerileri başlasın!",
-      "navHome": "Ana Sayfa",
+  "adviceBalanced": "Gardırobun dengeli. Farklı renkler eklersen seçeneklerin artar.",
+  "adviceEmpty": "Gardırobun boş. Birkaç kıyafet ekleyince kombin önerebiliriz.",
+  "navHome": "Ana sayfa",
   "navWardrobe": "Gardırop",
   "navOutfits": "Kombin",
-  "navStudio": "Oluştur",
+  "navStudio": "Stüdyo",
   "navProfile": "Profil",
-    "welcomeBack": "Tekrar hoş geldin",
+  "welcomeBack": "Tekrar hoş geldin",
   "email": "E-posta",
   "password": "Şifre",
   "forgotPassword": "Şifremi unuttum",
-  "login": "Giriş Yap",
-  "register": "Kayıt Ol",
+  "login": "Giriş yap",
+  "register": "Kayıt ol",
   "noAccountRegister": "Hesabın yok mu? Kayıt ol",
   "haveAccountLogin": "Zaten hesabın var mı? Giriş yap",
-    "secureAccountDesc": "Hesabını güvene al, kıyafetlerin kaybolmasın",
+  "secureAccountDesc": "Hesabını güvene al, kıyafetlerin kaybolmasın",
   "createAccount": "Hesap oluştur",
-    "enterEmailFirst": "Önce e-posta adresini gir, sonra \"Şifremi unuttum\"a bas.",
+  "enterEmailFirst": "Önce e-posta adresini gir, sonra \"Şifremi unuttum\"a bas.",
   "emailPasswordRequired": "E-posta ve şifre gerekli",
-  "addClothesFirst": "Önce bir kıyafet ekleyelim mi? 👕",
+  "addClothesFirst": "Önce gardırobuna birkaç kıyafet ekle.",
   "memberItemCount": "{count} parça · Luvia üyesi",
   "@memberItemCount": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
-   "filterAll": "Tümü",
-   "noItemInFilter": "\"{filter}\" kategorisinde parça yok",
-     "@noItemInFilter": {
-    "placeholders": { "filter": { "type": "String" } }
+  "filterAll": "Tümü",
+  "noItemInFilter": "Bu kategoride henüz parça yok: {filter}",
+  "@noItemInFilter": {
+    "placeholders": {
+      "filter": {
+        "type": "String"
+      }
+    }
   },
-    "slotMorning": "Sabah-öğle",
+  "slotMorning": "Sabah-öğle",
   "slotAfternoon": "Öğleden sonra",
   "slotEvening": "Akşam üstü",
   "slotNight": "Akşam",
@@ -173,6 +222,159 @@
   "tipHeavy": "Kalın giyin.",
   "tipLightJacket": "Hafif bir ceket iyi olur.",
   "tipLight": "Hafif giyin.",
-  "tipNice": "Güzel bir hava."
-
+  "tipNice": "Güzel bir hava.",
+  "catTShirt": "Tişört",
+  "catShirt": "Gömlek",
+  "catSweater": "Kazak",
+  "catHoodie": "Kapüşonlu",
+  "catCardigan": "Hırka",
+  "catJacket": "Ceket",
+  "catCoat": "Mont",
+  "catBlazer": "Blazer",
+  "catJeans": "Kot pantolon",
+  "catPants": "Pantolon",
+  "catShorts": "Şort",
+  "catSkirt": "Etek",
+  "catDress": "Elbise",
+  "catSweatpants": "Eşofman altı",
+  "catSneakers": "Spor ayakkabı",
+  "catBoots": "Bot",
+  "catHeels": "Topuklu",
+  "catSandals": "Sandalet",
+  "catHat": "Şapka",
+  "catBag": "Çanta",
+  "catNecklace": "Kolye",
+  "catEarrings": "Küpe",
+  "catRing": "Yüzük",
+  "catBracelet": "Bileklik",
+  "catWatch": "Saat",
+  "catBrooch": "Broş",
+  "errGeneric": "Bir şeyler ters gitti. İnternetini kontrol edip tekrar dene.",
+  "save": "Kaydet",
+  "category": "Kategori",
+  "color": "Renk",
+  "anyOption": "Fark etmez",
+  "skip": "Geç",
+  "seeAll": "Tümünü gör",
+  "addItem": "Ekle",
+  "close": "Kapat",
+  "refresh": "Yenile",
+  "itemAdded": "Gardırobuna eklendi",
+  "itemDeleted": "Silindi",
+  "deleteItemTitle": "Bu parça silinsin mi?",
+  "deleteItemBody": "{item} gardırobundan kalıcı olarak silinecek.",
+  "@deleteItemBody": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "bulkProgress": "Kıyafetler ekleniyor: {current}/{total}",
+  "@bulkProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkDone": "{count} fotoğraf eklendi",
+  "@bulkDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkPartial": "{count} fotoğraf eklendi, {failed} tanesi eklenemedi",
+  "@bulkPartial": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "uploadingItem": "Fotoğraf işleniyor",
+  "useInOutfits": "Kombinlerde kullan",
+  "useInOutfitsHint": "Kirlideyse ya da ödünç verdiysen kapat.",
+  "layeredNote": "Katmanlı parça olarak algılandı",
+  "cardTip": "Düzenlemek, kombinlerden çıkarmak ya da silmek için kıyafete dokun.",
+  "dailyError": "Bugünün kombini yüklenemedi.",
+  "dailyPrompt": "Havaya ve gardırobuna göre bugün için bir kombin seçelim.",
+  "matchPercent": "%{score} uyum",
+  "@matchPercent": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "weatherOn": "{temp}°, {season}",
+  "@weatherOn": {
+    "placeholders": {
+      "temp": {
+        "type": "int"
+      },
+      "season": {
+        "type": "String"
+      }
+    }
+  },
+  "weatherHint": "Mevsimi havaya göre seçer",
+  "locErrServiceOff": "Konum servisi kapalı. Telefonunun konumunu açıp tekrar dene.",
+  "locErrForever": "Konum izni kapalı. Ayarlardan izin verebilirsin.",
+  "locErrDenied": "Havaya göre öneri için konum izni gerekiyor.",
+  "locErrUnknown": "Konumun alınamadı. Biraz sonra tekrar dene.",
+  "pickSlot": "{slot} seç",
+  "@pickSlot": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "studioSeparates": "Üst ve alt",
+  "scoreGreat": "Çok iyi bir kombin",
+  "scoreOk": "Fena değil",
+  "scoreLow": "Biraz daha çalışmak lazım",
+  "studioEmpty": "Stüdyoda kombin kurmak için önce gardırobuna birkaç parça ekle.",
+  "goToWardrobe": "Gardıroba git",
+  "removeItem": "Kaldır",
+  "guestName": "Misafir",
+  "pieceCount": "{count} parça",
+  "@pieceCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "resetSent": "Şifre sıfırlama bağlantısını e-postana gönderdik.",
+  "showPassword": "Şifreyi göster",
+  "hidePassword": "Şifreyi gizle",
+  "deleteAccountFailed": "Hesabın silinemedi. Biraz sonra tekrar dene.",
+  "rainChance": "%{percent}",
+  "@rainChance": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "authWeakPassword": "Şifre çok zayıf, en az 6 karakter olmalı.",
+  "authEmailInUse": "Bu e-posta zaten kullanılıyor. Giriş yapmayı dene.",
+  "authInvalidEmail": "Bu e-posta adresi geçerli değil.",
+  "authUserNotFound": "Bu e-postayla kayıtlı bir hesap yok.",
+  "authWrongPassword": "E-posta ya da şifre hatalı.",
+  "authTooManyRequests": "Çok fazla deneme yapıldı. Biraz sonra tekrar dene.",
+  "appearance": "Görünüm",
+  "themeSystem": "Telefonla aynı",
+  "themeLight": "Açık",
+  "themeDark": "Koyu"
 }

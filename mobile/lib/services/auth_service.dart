@@ -1,6 +1,8 @@
 // lib/services/auth_service.dart
 import 'package:firebase_auth/firebase_auth.dart';
 
+/// Metotlar başarılıysa null, değilse Firebase hata kodunu döner.
+/// Kodun ekrandaki metni: utils/auth_errors.dart
 class AuthService {
   final _auth = FirebaseAuth.instance;
 
@@ -19,7 +21,7 @@ class AuthService {
       await _auth.signInAnonymously();
       return null;
     } on FirebaseAuthException catch (e) {
-      return _mesaj(e.code);
+      return e.code;
     }
   }
 
@@ -27,14 +29,11 @@ class AuthService {
   Future<String?> deleteAccount() async {
     try {
       final user = _auth.currentUser;
-      if (user == null) return 'Oturum bulunamadı.';
+      if (user == null) return 'user-not-found';
       await user.delete();
       return null;
     } on FirebaseAuthException catch (e) {
-      if (e.code == 'requires-recent-login') {
-        return 'requires-recent-login'; // özel işaret — yeniden giriş gerekli
-      }
-      return _mesaj(e.code);
+      return e.code;
     }
   }
 
@@ -60,7 +59,7 @@ class AuthService {
       }
       return null;
     } on FirebaseAuthException catch (e) {
-      return _mesaj(e.code);
+      return e.code;
     }
   }
 
@@ -70,7 +69,7 @@ class AuthService {
       await _auth.signInWithEmailAndPassword(email: email, password: password);
       return null;
     } on FirebaseAuthException catch (e) {
-      return _mesaj(e.code);
+      return e.code;
     }
   }
 
@@ -80,33 +79,10 @@ class AuthService {
       await _auth.sendPasswordResetEmail(email: email);
       return null;
     } on FirebaseAuthException catch (e) {
-      return _mesaj(e.code);
+      return e.code;
     }
   }
 
   // Çıkış
   Future<void> signOut() => _auth.signOut();
-
-  // Firebase hata kodlarını Türkçe mesaja çevir
-  String _mesaj(String code) {
-    switch (code) {
-      case 'weak-password':
-        return 'Şifre çok zayıf (en az 6 karakter).';
-      case 'email-already-in-use':
-        return 'Bu e-posta zaten kullanımda.';
-      case 'invalid-email':
-        return 'Geçersiz e-posta adresi.';
-      case 'user-not-found':
-        return 'Bu e-posta ile kayıt bulunamadı.';
-      case 'wrong-password':
-      case 'invalid-credential':
-        return 'E-posta ya da şifre hatalı.';
-      case 'credential-already-in-use':
-        return 'Bu e-posta zaten başka bir hesapta kullanılıyor.';
-      case 'requires-recent-login':
-        return 'Bu işlem için tekrar giriş yapman gerekiyor.';
-      default:
-        return 'Bir hata oluştu: $code';
-    }
-  }
 }

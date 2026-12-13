@@ -3,9 +3,9 @@
   "greetingMorning": "Good morning",
   "greetingDay": "Good afternoon",
   "greetingEvening": "Good evening",
-  "guestMode": "You're in guest mode. Sign up or log in to save your clothes permanently.",
-  "guestItemsWarn": "You have {count} items. They may be lost if you don't sign up — secure your account.",
-  "guestItemsCollected": "You've collected {count} items! Sign up now so you don't lose them.",
+  "guestMode": "You are browsing as a guest. Create an account to keep your clothes.",
+  "guestItemsWarn": "You have {count} items. Create an account so you don't lose them.",
+  "guestItemsCollected": "You have {count} items. Create an account so you don't lose them.",
   "signUpOrLogin": "Sign Up or Log In",
   "whatToWear": "What should we wear today?",
   "recentlyAdded": "Recently Added",
@@ -19,147 +19,196 @@
   "todayOutfitDesc": "We've prepared a special outfit from your wardrobe for today",
   "seeTodayOutfit": "See Today's Outfit",
   "addMoreClothes": "Add more clothes to create an outfit",
-  "tryAgain": "Try Again",
+  "tryAgain": "Try again",
   "todayOutfitReady": "Today's outfit is ready",
   "boughtSomethingNew": "Bought something new?",
   "addToWardrobe": "Add it to your wardrobe, see it in outfits",
   "total": "Total",
-  "upper": "Upper",
-  "lower": "Lower",
+  "upper": "Tops",
+  "lower": "Bottoms",
   "shoes": "Shoes",
   "noClothesYet": "You haven't added any clothes yet",
-    "kaydolVeyaGiris": "Sign Up or Log In",
+  "kaydolVeyaGiris": "Sign up or log in",
   "bugunNeGiysek": "What should we wear today?",
-  "sonEklenenler": "Recently Added",
-  "havaDurumunaGore": "Weather-based suggestion",
-  "izinVer": "Grant Permission",
-  "bugununKombini": "Today's Outfit",
+  "sonEklenenler": "Recently added",
+  "havaDurumunaGore": "Weather-based outfits",
+  "izinVer": "Allow",
+  "bugununKombini": "Today's outfit",
   "bugunIcinGardirobuna": "We've prepared a special outfit from your wardrobe for today",
-  "bugununKombininiGor": "See Today's Outfit",
+  "bugununKombininiGor": "Show the outfit",
   "kombinOlusturmakIcin": "Add more clothes to create an outfit",
   "bugununKombiniHazir": "Today's outfit is ready",
   "yeniBirSey": "Bought something new?",
   "dolabinaEkleKombinlerde": "Add it to your wardrobe, see it in outfits",
   "henuzKiyafetEklemedin": "You haven't added any clothes yet",
-    "birKiyafeteCift": "Double-tap an item to include/exclude it from outfit suggestions ✨",
+  "birKiyafeteCift": "Double-tap an item to include/exclude it from outfit suggestions ✨",
   "silmekIcinKiyafete": "Long-press an item to delete it 🗑️",
   "cokFazlaFotograf": "Too many photos",
   "duzenle": "Edit",
   "stilKumasKalip": "Style, fabric, fit, pattern... set for you.",
   "guncellendi": "Updated",
-  "gardirobum": "My Wardrobe",
+  "gardirobum": "My wardrobe",
   "gardirobunBos": "Your wardrobe is empty",
-  "ilkKiyafetiniEkle": "Add your first item and Luvia will start suggesting outfits for you. Full-body or single item, it doesn't matter.",
-  "fotografEkle": "Add Photo",
-  "musaitDegil": "Unavailable",
-  "buBaglamIcin": "We've shown enough suggestions for this context",
-  "konumIzni": "Location Permission",
-  "ayarlariAc": "Open Settings",
-  "kombinOner": "Suggest an Outfit",
+  "ilkKiyafetiniEkle": "Take a photo of one item or your whole outfit. We clean up the background.",
+  "fotografEkle": "Add photo",
+  "musaitDegil": "Not in outfits",
+  "buBaglamIcin": "That is all we have for these choices. Try another occasion or season.",
+  "konumIzni": "Location permission",
+  "ayarlariAc": "Open settings",
+  "kombinOner": "Suggest an outfit",
   "kombininHazirOlsun": "Get your outfit ready",
-  "buBaglamaUygun": "No suitable outfit found for this context.",
+  "buBaglamaUygun": "No outfit fits these choices.",
   "degerlendirmeIcinEn": "At least 2 items must be selected for evaluation.",
-  "kombinStudyosu": "Outfit Studio",
+  "kombinStudyosu": "Outfit studio",
   "degerlendir": "Evaluate",
   "buKategorideParca": "No items in this category",
   "cikisYap": "Log out",
   "hesabindanCikmakIstedigine": "Are you sure you want to log out?",
   "vazgec": "Cancel",
-  "hesabimiSil": "Delete My Account",
+  "hesabimiSil": "Delete my account",
   "hesabinVeTum": "Your account and all your clothes will be permanently deleted.",
   "guvenlikIcinCikis": "For security reasons, you can delete your account after logging out and logging in again.",
-  "gardirobun": "Your Wardrobe",
-  "renkPaletin": "Your Color Palette",
-  "dilLanguage": "Language / Dil",
+  "gardirobun": "Your wardrobe",
+  "renkPaletin": "Your colors",
+  "dilLanguage": "Language",
   "turkce": "Turkish",
-  "cikisYap2": "Log Out",
+  "cikisYap2": "Log out",
   "luviaV": "Luvia v1.0",
-    "guestItemsWarn": "You have {count} items. They may be lost if you don't sign up — secure your account.",
   "@guestItemsWarn": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
-  "guestItemsCollected": "You've collected {count} items! Sign up now so you don't lose them.",
   "@guestItemsCollected": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
-  "todayWithCity": "Today · {city}",
   "@todayWithCity": {
-    "placeholders": { "city": { "type": "String" } }
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
   },
   "todayShort": "Today",
-    "greetingMorning": "Good morning",
-  "greetingDay": "Good afternoon",
-  "greetingEvening": "Good evening",
-    "guestMode": "You're in guest mode. Sign up or log in to keep your clothes permanently.",
-      "addSingleTitle": "Add Item",
-  "addSingleSubtitle": "Photo of a single item",
-  "captureOutfitTitle": "Capture Outfit",
-  "captureOutfitSubtitle": "Full-body photo",
+  "addSingleTitle": "Single item",
+  "addSingleSubtitle": "A photo of one item",
+  "captureOutfitTitle": "Full body",
+  "captureOutfitSubtitle": "Adds each piece you are wearing",
   "gallery": "Gallery",
-  "cameraTutorial": "Add clothes here 👕\nMultiple photos at once: 3 full-body, 5 single items 📸",
+  "cameraTutorial": "Add your clothes here.\nPick up to 3 full-body or 5 single-item photos at once.",
   "capture": "Capture",
-    "delete": "Delete",
+  "delete": "Delete",
   "tooManyPhotosContent": "You can select up to {count} photos. Please select again.",
   "@tooManyPhotosContent": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
-    "useWeather": "Use weather",
+  "useWeather": "Use weather",
   "season": "Season",
-  "environment": "Environment",
-  "colorPreference": "Color preference",
-  "stylePreference": "Style preference",
+  "environment": "Occasion",
+  "colorPreference": "Color",
+  "stylePreference": "Style",
   "selectSeasonEnv": "Select season and environment,\nwe'll create a custom outfit from your wardrobe.",
   "hintColorHarmony": "Color harmony",
   "hintSeasonAppropriate": "Season-appropriate",
   "hintPersonalized": "Personalized",
-    "seasonSummer": "Summer", "seasonWinter": "Winter", "seasonMid": "Mid-Season", "seasonAll": "All Seasons",
-  "formalityHome": "Home", "formalityCasual": "Casual", "formalitySmart": "Smart", "formalityBusiness": "Business", "formalityFormal": "Formal",
-  "styleSporty": "Sporty", "styleStreet": "Streetwear", "styleClassic": "Classic", "styleMinimal": "Minimal", "styleBohemian": "Bohemian", "styleSurprise": "Surprise 🎲",
-  "colorBlack": "Black", "colorWhite": "White", "colorGray": "Gray", "colorRed": "Red", "colorBurgundy": "Burgundy", "colorOrange": "Orange", "colorYellow": "Yellow", "colorGreen": "Green", "colorBlue": "Blue", "colorNavy": "Navy", "colorPurple": "Purple", "colorPink": "Pink", "colorBrown": "Brown", "colorBeige": "Beige", "colorCream": "Cream", "colorKhaki": "Khaki", "colorTurquoise": "Turquoise",
-    "createOutfit": "Create Outfit",
-  "suggestAnother": "Suggest Another",
-    "ok": "OK",
-      "noItemInCategory": "No items in {slot} category.",
-  "@noItemInCategory": { "placeholders": { "slot": { "type": "String" } } },
-    "filterAccessory": "Accessory",
+  "seasonSummer": "Summer",
+  "seasonWinter": "Winter",
+  "seasonMid": "Mid-season",
+  "seasonAll": "All seasons",
+  "formalityHome": "Home",
+  "formalityCasual": "Casual",
+  "formalitySmart": "Smart casual",
+  "formalityBusiness": "Business",
+  "formalityFormal": "Formal",
+  "styleSporty": "Sporty",
+  "styleStreet": "Streetwear",
+  "styleClassic": "Classic",
+  "styleMinimal": "Minimal",
+  "styleBohemian": "Bohemian",
+  "styleSurprise": "Surprise",
+  "colorBlack": "Black",
+  "colorWhite": "White",
+  "colorGray": "Gray",
+  "colorRed": "Red",
+  "colorBurgundy": "Burgundy",
+  "colorOrange": "Orange",
+  "colorYellow": "Yellow",
+  "colorGreen": "Green",
+  "colorBlue": "Blue",
+  "colorNavy": "Navy",
+  "colorPurple": "Purple",
+  "colorPink": "Pink",
+  "colorBrown": "Brown",
+  "colorBeige": "Beige",
+  "colorCream": "Cream",
+  "colorKhaki": "Khaki",
+  "colorTurquoise": "Turquoise",
+  "createOutfit": "Create outfit",
+  "suggestAnother": "Suggest another",
+  "ok": "OK",
+  "noItemInCategory": "No items in {slot} yet",
+  "@noItemInCategory": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "filterAccessory": "Accessory",
   "filterJewelry": "Jewelry",
-    "adviceNoLower": "You have no bottoms. Adding pants or a skirt will increase your outfit variety.",
-  "adviceMoreUpper": "Adding more tops will multiply your outfit options.",
-    "filterDress": "Dress",
   "adviceNoLower": "You have no bottoms. Adding pants or a skirt will increase your outfit variety.",
   "adviceMoreUpper": "Adding more tops will multiply your outfit options.",
+  "filterDress": "Dress",
   "adviceNoShoes": "You have no shoes. Add a pair to complete your outfits.",
   "adviceNoUpper": "You have no tops. Add a few t-shirts or shirts to create outfits.",
-  "adviceBalanced": "Your wardrobe looks balanced! Add different colors to increase variety.",
-    "adviceEmpty": "Your wardrobe is empty. Add a few items to start getting outfit suggestions!",
-      "navHome": "Home",
+  "adviceBalanced": "Your wardrobe is balanced. New colors would add more options.",
+  "adviceEmpty": "Your wardrobe is empty. Add a few items to get outfit suggestions.",
+  "navHome": "Home",
   "navWardrobe": "Wardrobe",
   "navOutfits": "Outfits",
   "navStudio": "Studio",
   "navProfile": "Profile",
-    "welcomeBack": "Welcome back",
+  "welcomeBack": "Welcome back",
   "email": "Email",
   "password": "Password",
   "forgotPassword": "Forgot password",
-  "login": "Log In",
-  "register": "Sign Up",
+  "login": "Log in",
+  "register": "Sign up",
   "noAccountRegister": "Don't have an account? Sign up",
   "haveAccountLogin": "Already have an account? Log in",
-    "secureAccountDesc": "Secure your account so you don't lose your clothes",
+  "secureAccountDesc": "Secure your account so you don't lose your clothes",
   "createAccount": "Create account",
-    "enterEmailFirst": "Enter your email first, then tap \"Forgot password\".",
+  "enterEmailFirst": "Enter your email first, then tap \"Forgot password\".",
   "emailPasswordRequired": "Email and password are required",
-  "addClothesFirst": "Shall we add an item first? 👕",
+  "addClothesFirst": "Add a few clothes to your wardrobe first.",
   "memberItemCount": "{count} items · Luvia member",
   "@memberItemCount": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
-    "filterAll": "All",
-  "noItemInFilter": "No items in \"{filter}\" category",
+  "filterAll": "All",
+  "noItemInFilter": "Nothing here yet: {filter}",
   "@noItemInFilter": {
-    "placeholders": { "filter": { "type": "String" } }
+    "placeholders": {
+      "filter": {
+        "type": "String"
+      }
+    }
   },
-    "slotMorning": "Morning",
+  "slotMorning": "Morning",
   "slotAfternoon": "Afternoon",
   "slotEvening": "Late afternoon",
   "slotNight": "Evening",
@@ -173,5 +222,159 @@
   "tipHeavy": "Dress warmly.",
   "tipLightJacket": "A light jacket would be good.",
   "tipLight": "Dress light.",
-  "tipNice": "Nice weather."
+  "tipNice": "Nice weather.",
+  "catTShirt": "T-shirt",
+  "catShirt": "Shirt",
+  "catSweater": "Sweater",
+  "catHoodie": "Hoodie",
+  "catCardigan": "Cardigan",
+  "catJacket": "Jacket",
+  "catCoat": "Coat",
+  "catBlazer": "Blazer",
+  "catJeans": "Jeans",
+  "catPants": "Pants",
+  "catShorts": "Shorts",
+  "catSkirt": "Skirt",
+  "catDress": "Dress",
+  "catSweatpants": "Sweatpants",
+  "catSneakers": "Sneakers",
+  "catBoots": "Boots",
+  "catHeels": "Heels",
+  "catSandals": "Sandals",
+  "catHat": "Hat",
+  "catBag": "Bag",
+  "catNecklace": "Necklace",
+  "catEarrings": "Earrings",
+  "catRing": "Ring",
+  "catBracelet": "Bracelet",
+  "catWatch": "Watch",
+  "catBrooch": "Brooch",
+  "errGeneric": "Something went wrong. Check your connection and try again.",
+  "save": "Save",
+  "category": "Category",
+  "color": "Color",
+  "anyOption": "Any",
+  "skip": "Skip",
+  "seeAll": "See all",
+  "addItem": "Add",
+  "close": "Close",
+  "refresh": "Refresh",
+  "itemAdded": "Added to your wardrobe",
+  "itemDeleted": "Deleted",
+  "deleteItemTitle": "Delete this item?",
+  "deleteItemBody": "{item} will be permanently removed from your wardrobe.",
+  "@deleteItemBody": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "bulkProgress": "Adding clothes: {current}/{total}",
+  "@bulkProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkDone": "{count, plural, =1{1 photo added} other{{count} photos added}}",
+  "@bulkDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkPartial": "{count} added, {failed} failed",
+  "@bulkPartial": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "uploadingItem": "Processing photo",
+  "useInOutfits": "Use in outfits",
+  "useInOutfitsHint": "Turn off if it is in the laundry or lent out.",
+  "layeredNote": "Detected as a layered item",
+  "cardTip": "Tap an item to edit it, leave it out of outfits or delete it.",
+  "dailyError": "Couldn't load today's outfit.",
+  "dailyPrompt": "Let's pick an outfit for today from your wardrobe and the weather.",
+  "matchPercent": "{score}% match",
+  "@matchPercent": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "weatherOn": "{temp}°, {season}",
+  "@weatherOn": {
+    "placeholders": {
+      "temp": {
+        "type": "int"
+      },
+      "season": {
+        "type": "String"
+      }
+    }
+  },
+  "weatherHint": "Sets the season for you",
+  "locErrServiceOff": "Location is turned off. Turn it on and try again.",
+  "locErrForever": "Location permission is off. You can allow it in settings.",
+  "locErrDenied": "Weather-based suggestions need location permission.",
+  "locErrUnknown": "Couldn't get your location. Try again in a moment.",
+  "pickSlot": "Choose {slot}",
+  "@pickSlot": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "studioSeparates": "Top and bottom",
+  "scoreGreat": "A great outfit",
+  "scoreOk": "Not bad",
+  "scoreLow": "Needs some work",
+  "studioEmpty": "Add a few items to your wardrobe to build outfits here.",
+  "goToWardrobe": "Go to wardrobe",
+  "removeItem": "Remove",
+  "guestName": "Guest",
+  "pieceCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@pieceCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "resetSent": "We sent a password reset link to your email.",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "deleteAccountFailed": "Couldn't delete your account. Try again later.",
+  "rainChance": "{percent}%",
+  "@rainChance": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "authWeakPassword": "That password is too weak. Use at least 6 characters.",
+  "authEmailInUse": "This email is already in use. Try logging in.",
+  "authInvalidEmail": "That email address is not valid.",
+  "authUserNotFound": "There is no account with this email.",
+  "authWrongPassword": "Wrong email or password.",
+  "authTooManyRequests": "Too many attempts. Try again in a few minutes.",
+  "appearance": "Appearance",
+  "themeSystem": "Match device",
+  "themeLight": "Light",
+  "themeDark": "Dark"
 }
