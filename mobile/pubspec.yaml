@@ -138,7 +138,11 @@ flutter_launcher_icons:
 
 flutter_native_splash:
   color: "#ffffff"
+  color_dark: "#15121A"
   image: "assets/splash.png"
+  image_dark: "assets/splash.png"
   android_12:
     image: "assets/splash.png"
+    image_dark: "assets/splash.png"
     color: "#ffffff"
+    color_dark: "#15121A"
