@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:mobile/l10n/app_localizations.dart';
+import '../l10n/app_localizations.dart';
 import '../services/auth_service.dart';
 import '../theme.dart';
+import '../utils/luvia_icons.dart';
+import '../widgets/common.dart';
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
@@ -14,199 +16,148 @@ class _AuthScreenState extends State<AuthScreen> {
   final _emailCtrl = TextEditingController();
   final _passCtrl = TextEditingController();
 
-  bool _isLogin = true; // true=giriş, false=kayıt
+  // Misafir buraya hesap açmaya gelir, kayıtla başla
+  late bool _isLogin = !_auth.isGuest;
   bool _loading = false;
+  bool _showPassword = false;
+
+  AppLocalizations get _t => AppLocalizations.of(context)!;
+
+  @override
+  void dispose() {
+    _emailCtrl.dispose();
+    _passCtrl.dispose();
+    super.dispose();
+  }
 
   Future<void> _submit() async {
     final email = _emailCtrl.text.trim();
     final pass = _passCtrl.text;
     if (email.isEmpty || pass.isEmpty) {
-      _snack(AppLocalizations.of(context)!.emailPasswordRequired);
+      showMessage(context, _t.emailPasswordRequired);
       return;
     }
 
     setState(() => _loading = true);
     final error = _isLogin
         ? await _auth.signIn(email, pass)
-        : await _auth.signUp(email, pass); // signUp misafiri otomatik yükseltir
+        : await _auth.signUp(email, pass); // misafir hesabını yükseltir
     if (!mounted) return;
     setState(() => _loading = false);
 
     if (error != null) {
-      _snack(error);
+      showMessage(context, error);
     } else {
-      // Başarılı: bu ekrandan çık (kullanıcı artık gerçek hesapla içeride)
-      if (mounted) Navigator.of(context).pop();
+      Navigator.of(context).pop();
     }
   }
 
   Future<void> _forgotPassword() async {
     final email = _emailCtrl.text.trim();
     if (email.isEmpty) {
-      _snack(AppLocalizations.of(context)!.enterEmailFirst);
+      showMessage(context, _t.enterEmailFirst);
       return;
     }
     setState(() => _loading = true);
     final error = await _auth.resetPassword(email);
     if (!mounted) return;
     setState(() => _loading = false);
-
-    if (error != null) {
-      _snack(error);
-    } else {
-      _snack('Şifre sıfırlama bağlantısı e-postana gönderildi.');
-    }
+    showMessage(context, error ?? _t.resetSent);
   }
-
-  void _snack(String msg) =>
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
 
   @override
   Widget build(BuildContext context) {
-    final isGuest = _auth.isGuest; // misafirse "hesabını güvene al" vurgusu
-
-    return Container(
-      decoration: LuviaTheme.bg,
-      child: Scaffold(
+    return Scaffold(
+      appBar: AppBar(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          leading: IconButton(
-            icon: const Icon(Icons.close, color: LuviaTheme.primary),
-            onPressed: () => Navigator.of(context).maybePop(),
-          ),
-        ),
-        body: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(28),
-              child: Column(
-                children: [
-                  const SizedBox(height: 8),
-                  const Icon(
-                    Icons.checkroom,
-                    size: 60,
-                    color: LuviaTheme.primary,
-                  ),
-                  const SizedBox(height: 12),
-                  const Text(
-                    'Luvia',
-                    style: TextStyle(
-                      fontSize: 32,
-                      fontStyle: FontStyle.italic,
-                      fontWeight: FontWeight.bold,
-                      color: LuviaTheme.primary,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    _isLogin
-                        ? AppLocalizations.of(context)!.welcomeBack
-                        : (isGuest
-                              ? AppLocalizations.of(context)!.secureAccountDesc
-                              : AppLocalizations.of(context)!.createAccount),
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 15, color: Colors.black54),
-                  ),
-                  const SizedBox(height: 32),
-
-                  _field(
-                    _emailCtrl,
-                    AppLocalizations.of(context)!.email,
-                    Icons.email_outlined,
-                    false,
-                  ),
-                  const SizedBox(height: 14),
-                  _field(
-                    _passCtrl,
-                    AppLocalizations.of(context)!.password,
-                    Icons.lock_outline,
-                    true,
-                  ),
-
-                  // Şifremi unuttum — sadece giriş modunda göster
-                  if (_isLogin)
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton(
-                        onPressed: _loading ? null : _forgotPassword,
-                        child: Text(
-                          AppLocalizations.of(context)!.forgotPassword,
-                          style: const TextStyle(
-                            color: LuviaTheme.primary,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ),
-                    ),
-                  const SizedBox(height: 12),
-
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      onPressed: _loading ? null : _submit,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: LuviaTheme.primary,
-                        minimumSize: const Size.fromHeight(52),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                      ),
-                      child: _loading
-                          ? const SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: CircularProgressIndicator(
-                                color: Colors.white,
-                                strokeWidth: 2,
-                              ),
-                            )
-                          : Text(
-                              _isLogin
-                                  ? AppLocalizations.of(context)!.login
-                                  : AppLocalizations.of(context)!.register,
-                            ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-
-                  TextButton(
-                    onPressed: () => setState(() => _isLogin = !_isLogin),
-                    child: Text(
-                      _isLogin
-                          ? AppLocalizations.of(context)!.noAccountRegister
-                          : AppLocalizations.of(context)!.haveAccountLogin,
-                      style: const TextStyle(color: LuviaTheme.primary),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+        surfaceTintColor: Colors.transparent,
+        leading: IconButton(
+          icon: const Icon(LuviaIcons.close),
+          tooltip: _t.close,
+          onPressed: () => Navigator.of(context).maybePop(),
         ),
       ),
-    );
-  }
-
-  Widget _field(
-    TextEditingController ctrl,
-    String label,
-    IconData icon,
-    bool obscure,
-  ) {
-    return TextField(
-      controller: ctrl,
-      obscureText: obscure,
-      keyboardType: obscure ? TextInputType.text : TextInputType.emailAddress,
-      decoration: InputDecoration(
-        labelText: label,
-        prefixIcon: Icon(icon, color: LuviaTheme.primary),
-        filled: true,
-        fillColor: Colors.white,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide.none,
+      body: SafeArea(
+        child: AutofillGroup(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+            children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Image.asset(
+                  'assets/logo_mark.png',
+                  height: 64,
+                  semanticLabel: 'Luvia',
+                ),
+              ),
+              const SizedBox(height: 24),
+              Text(
+                _isLogin ? _t.welcomeBack : _t.createAccount,
+                style: LuviaTheme.title,
+              ),
+              if (!_isLogin && _auth.isGuest) ...[
+                const SizedBox(height: 6),
+                Text(
+                  _t.secureAccountDesc,
+                  style: LuviaTheme.secondary.copyWith(fontSize: 15),
+                ),
+              ],
+              const SizedBox(height: 28),
+              TextField(
+                controller: _emailCtrl,
+                keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.next,
+                autofillHints: const [AutofillHints.email],
+                autocorrect: false,
+                decoration: InputDecoration(labelText: _t.email),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _passCtrl,
+                obscureText: !_showPassword,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _loading ? null : _submit(),
+                autofillHints: [
+                  _isLogin ? AutofillHints.password : AutofillHints.newPassword,
+                ],
+                decoration: InputDecoration(
+                  labelText: _t.password,
+                  suffixIcon: IconButton(
+                    onPressed: () =>
+                        setState(() => _showPassword = !_showPassword),
+                    tooltip: _showPassword ? _t.hidePassword : _t.showPassword,
+                    icon: Icon(
+                      _showPassword ? LuviaIcons.eyeOff : LuviaIcons.eye,
+                    ),
+                  ),
+                ),
+              ),
+              if (_isLogin)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: _loading ? null : _forgotPassword,
+                    child: Text(_t.forgotPassword),
+                  ),
+                )
+              else
+                const SizedBox(height: 20),
+              BusyButton(
+                label: _isLogin ? _t.login : _t.register,
+                busy: _loading,
+                onPressed: _submit,
+              ),
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: _loading
+                    ? null
+                    : () => setState(() => _isLogin = !_isLogin),
+                child: Text(
+                  _isLogin ? _t.noAccountRegister : _t.haveAccountLogin,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

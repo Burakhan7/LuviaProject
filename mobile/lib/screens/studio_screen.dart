@@ -1,424 +1,113 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:mobile/l10n/app_localizations.dart';
+import '../l10n/app_localizations.dart';
 import '../models/wardrobe_item.dart';
 import '../services/api_service.dart';
+import '../services/weather_service.dart';
 import '../theme.dart';
+import '../utils/luvia_icons.dart';
+import '../utils/wardrobe_labels.dart';
+import '../widgets/common.dart';
 
 class StudioScreen extends StatefulWidget {
-  const StudioScreen({super.key});
+  final VoidCallback? onOpenWardrobe;
+  const StudioScreen({super.key, this.onOpenWardrobe});
+
   @override
-  State<StudioScreen> createState() => _StudioScreenState();
+  State<StudioScreen> createState() => StudioScreenState();
 }
 
-class _StudioScreenState extends State<StudioScreen> {
+class StudioScreenState extends State<StudioScreen> {
   final _api = ApiService();
 
-  // Merkez çarklar için seçili index (ortadaki)
-  int _upperIndex = 0;
-  int _lowerIndex = 0;
-  int _shoesIndex = 0;
+  List<WardrobeItem>? _wardrobe; // null = yükleniyor
+  bool _failed = false;
+  bool _evaluating = false;
+  bool _withDress = false;
 
-  // Yan kartlar (Tasarım B — tıkla seç)
-  WardrobeItem? _accessory;
-  WardrobeItem? _jewelry;
+  /// Her bölümde seçili parçanın id'si. Çarklarda seçim yoksa ilk parça geçerli.
+  final _selected = <ItemGroup, String>{};
 
-  List<WardrobeItem> _wardrobe = [];
-  bool _loading = true;
+  AppLocalizations get _t => AppLocalizations.of(context)!;
 
   @override
   void initState() {
     super.initState();
-    _loadWardrobe();
+    refresh();
   }
 
-  Future<void> _loadWardrobe() async {
+  Future<void> refresh() async {
     try {
       final items = await _api.getWardrobe();
-      if (mounted) {
-        setState(() {
-          _wardrobe = items.where((i) => i.isAvailable).toList();
-          _loading = false;
-        });
-      }
-    } catch (e) {
-      if (mounted) setState(() => _loading = false);
-    }
-  }
-
-  static const _upperCats = {
-    'TShirt',
-    'Shirt',
-    'Sweater',
-    'Hoodie',
-    'Cardigan',
-    'Jacket',
-    'Coat',
-    'Blazer',
-  };
-  static const _lowerCats = {'Jeans', 'Pants', 'Shorts', 'Skirt', 'Sweatpants'};
-
-  List<WardrobeItem> _itemsFor(String slot) {
-    switch (slot) {
-      case 'Üst':
-        return _wardrobe
-            .where(
-              (i) => i.kind == 'Clothing' && _upperCats.contains(i.category),
-            )
-            .toList();
-      case 'Alt':
-        return _wardrobe
-            .where(
-              (i) => i.kind == 'Clothing' && _lowerCats.contains(i.category),
-            )
-            .toList();
-      case 'Ayakkabı':
-        return _wardrobe.where((i) => i.kind == 'Shoes').toList();
-      case 'Aksesuar':
-        return _wardrobe.where((i) => i.kind == 'Accessory').toList();
-      case 'Takı':
-        return _wardrobe.where((i) => i.kind == 'Jewelry').toList();
-      default:
-        return [];
-    }
-  }
-
-  // ── Yan kart seçici (Tasarım B — bottom sheet) ──
-  Future<void> _pickSide(String slot) async {
-    final items = _itemsFor(slot);
-    if (items.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            AppLocalizations.of(
-              context,
-            )!.noItemInCategory(_slotLabel(context, slot)),
-          ),
-        ),
-      );
-      return;
-    }
-
-    final selected = await showModalBottomSheet<WardrobeItem>(
-      context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (_) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '$slot seç',
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                height: 300,
-                child: GridView.builder(
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 4,
-                    crossAxisSpacing: 8,
-                    mainAxisSpacing: 8,
-                  ),
-                  itemCount: items.length,
-                  itemBuilder: (_, i) {
-                    final item = items[i];
-                    return GestureDetector(
-                      onTap: () => Navigator.pop(context, item),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: LuviaTheme.bgTop,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        clipBehavior: Clip.antiAlias,
-                        child: item.processedImageUrl != null
-                            ? CachedNetworkImage(
-                                imageUrl: item.processedImageUrl!,
-                                fit: BoxFit.cover,
-                                memCacheWidth: 200,
-                              )
-                            : const Icon(Icons.checkroom),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-
-    if (selected != null) {
-      setState(() {
-        if (slot == 'Aksesuar') _accessory = selected;
-        if (slot == 'Takı') _jewelry = selected;
-      });
-    }
-  }
-
-  bool _evaluating = false;
-
-  Future<void> _evaluate() async {
-    // Çarkların ortasındaki (seçili) item'ları al
-    final upperItems = _itemsFor('Üst');
-    final lowerItems = _itemsFor('Alt');
-    final shoesItems = _itemsFor('Ayakkabı');
-
-    final upper = upperItems.isNotEmpty ? upperItems[_upperIndex] : null;
-    final lower = lowerItems.isNotEmpty ? lowerItems[_lowerIndex] : null;
-    final shoes = shoesItems.isNotEmpty ? shoesItems[_shoesIndex] : null;
-
-    // Seçili tüm item ID'lerini topla (null olanları atla)
-    final ids = <String>[];
-    if (upper != null) ids.add(upper.id);
-    if (lower != null) ids.add(lower.id);
-    if (shoes != null) ids.add(shoes.id);
-    if (_accessory != null) ids.add(_accessory!.id);
-    if (_jewelry != null) ids.add(_jewelry!.id);
-
-    if (ids.length < 2) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context)!.degerlendirmeIcinEn),
-        ),
-      );
-      return;
-    }
-
-    setState(() => _evaluating = true);
-    try {
-      final result = await _api.evaluateOutfit(ids, 'MidSeason');
       if (!mounted) return;
-      _showResult(result.score, result.comments);
+      setState(() {
+        _wardrobe = items.where((i) => i.isAvailable).toList();
+        _failed = false;
+      });
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Değerlendirme yapılamadı: $e')));
-      }
-    } finally {
-      if (mounted) setState(() => _evaluating = false);
+      debugPrint('Stüdyo gardırobu yüklenemedi: $e');
+      if (mounted) setState(() => _failed = true);
     }
   }
 
-  void _showResult(int score, List<String> comments) {
-    // Skora göre renk ve başlık
-    Color scoreColor;
-    String title;
-    if (score >= 80) {
-      scoreColor = Colors.green;
-      title = 'Harika kombin!';
-    } else if (score >= 60) {
-      scoreColor = Colors.orange;
-      title = 'Fena değil';
-    } else {
-      scoreColor = Colors.red;
-      title = 'Geliştirilebilir';
-    }
+  void _retry() {
+    setState(() => _failed = false);
+    refresh();
+  }
 
-    showModalBottomSheet(
+  List<WardrobeItem> _items(ItemGroup g) =>
+      (_wardrobe ?? const <WardrobeItem>[]).inGroup(g);
+
+  bool get _hasDress => _items(ItemGroup.dress).isNotEmpty;
+  bool get _hasSeparates =>
+      _items(ItemGroup.upper).isNotEmpty || _items(ItemGroup.lower).isNotEmpty;
+
+  /// Elbise varsa üst + alt yerine elbise seçilebilir.
+  bool get _dressMode => _hasDress && (_withDress || !_hasSeparates);
+
+  List<ItemGroup> get _wheels => [
+    if (_dressMode) ItemGroup.dress else ...[ItemGroup.upper, ItemGroup.lower],
+    ItemGroup.shoes,
+  ];
+
+  WardrobeItem? _current(ItemGroup g, {required bool fallbackToFirst}) {
+    final items = _items(g);
+    for (final i in items) {
+      if (i.id == _selected[g]) return i;
+    }
+    return fallbackToFirst ? items.firstOrNull : null;
+  }
+
+  Future<void> _pickExtra(ItemGroup g) async {
+    final items = _items(g);
+    if (items.isEmpty) {
+      showMessage(context, _t.noItemInCategory(_t.groupLabel(g)));
+      return;
+    }
+    final picked = await showModalBottomSheet<WardrobeItem>(
       context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (_) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Skor dairesi
-              Container(
-                width: 90,
-                height: 90,
-                decoration: BoxDecoration(
-                  color: scoreColor.withValues(alpha: 0.12),
-                  shape: BoxShape.circle,
-                  border: Border.all(color: scoreColor, width: 3),
-                ),
-                child: Center(
-                  child: Text(
-                    '$score',
-                    style: TextStyle(
-                      fontSize: 32,
-                      fontWeight: FontWeight.bold,
-                      color: scoreColor,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 16),
-              // Yorumlar
-              ...comments.map(
-                (c) => Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.check_circle_outline,
-                        size: 18,
-                        color: LuviaTheme.primary,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(c, style: const TextStyle(fontSize: 13)),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: () => Navigator.pop(context),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: LuviaTheme.primary,
-                    minimumSize: const Size.fromHeight(48),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                  child: const Text('Tamam'),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  String _slotLabel(BuildContext context, String slot) {
-    final t = AppLocalizations.of(context)!;
-    switch (slot) {
-      case 'Üst':
-        return t.upper;
-      case 'Alt':
-        return t.lower;
-      case 'Ayakkabı':
-        return t.shoes;
-      case 'Aksesuar':
-        return t.filterAccessory;
-      case 'Takı':
-        return t.filterJewelry;
-      default:
-        return slot;
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (_loading) {
-      return const Scaffold(
-        backgroundColor: Colors.transparent,
-        body: Center(child: CircularProgressIndicator()),
-      );
-    }
-
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: SafeArea(
+      builder: (sheetContext) => SafeArea(
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  AppLocalizations.of(context)!.kombinStudyosu,
-                  style: const TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+              child: Text(
+                _t.pickSlot(_t.groupLabel(g)),
+                style: LuviaTheme.section,
               ),
             ),
-
-            // Yan kartlar — Aksesuar (sol) / Takı (sağ)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  _sideCard('Aksesuar', _accessory),
-                  _sideCard('Takı', _jewelry),
-                ],
-              ),
-            ),
-
-            // Merkez çarklar — Üst / Alt / Ayakkabı
-            // Merkez çarklar — Üst / Alt / Ayakkabı (statik, dikey scroll yok)
             Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  Expanded(
-                    child: _carousel(
-                      'Üst',
-                      _upperIndex,
-                      (i) => setState(() => _upperIndex = i),
-                    ),
-                  ),
-                  Expanded(
-                    child: _carousel(
-                      'Alt',
-                      _lowerIndex,
-                      (i) => setState(() => _lowerIndex = i),
-                    ),
-                  ),
-                  Expanded(
-                    child: _carousel(
-                      'Ayakkabı',
-                      _shoesIndex,
-                      (i) => setState(() => _shoesIndex = i),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: _evaluating ? null : _evaluate,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: LuviaTheme.primary,
-                    minimumSize: const Size.fromHeight(52),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                  ),
-                  child: _evaluating
-                      ? const SizedBox(
-                          width: 22,
-                          height: 22,
-                          child: CircularProgressIndicator(
-                            color: Colors.white,
-                            strokeWidth: 2,
-                          ),
-                        )
-                      : Text(AppLocalizations.of(context)!.degerlendir),
+              child: GridView.builder(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: 130,
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 12,
+                ),
+                itemCount: items.length,
+                itemBuilder: (_, i) => GestureDetector(
+                  onTap: () => Navigator.pop(sheetContext, items[i]),
+                  child: ItemTile(items[i], cacheWidth: 300),
                 ),
               ),
             ),
@@ -426,134 +115,279 @@ class _StudioScreenState extends State<StudioScreen> {
         ),
       ),
     );
+    if (picked != null && mounted) {
+      setState(() => _selected[g] = picked.id);
+    }
   }
 
-  // ── Merkez çark (PageView, ortadaki net, yanlar yarı saydam) ──
-  Widget _carousel(String slot, int currentIndex, ValueChanged<int> onChanged) {
-    final items = _itemsFor(slot);
+  Future<void> _evaluate() async {
+    final ids = [
+      for (final g in _wheels) _current(g, fallbackToFirst: true)?.id,
+      _current(ItemGroup.accessory, fallbackToFirst: false)?.id,
+      _current(ItemGroup.jewelry, fallbackToFirst: false)?.id,
+    ].nonNulls.toList();
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+    if (ids.length < 2) {
+      showMessage(context, _t.degerlendirmeIcinEn);
+      return;
+    }
+
+    setState(() => _evaluating = true);
+    try {
+      final result = await _api.evaluateOutfit(
+        ids,
+        WeatherService.seasonFromMonth(),
+      );
+      if (mounted) _showResult(result.score, result.comments);
+    } catch (e) {
+      debugPrint('Değerlendirme yapılamadı: $e');
+      if (mounted) showMessage(context, _t.errGeneric);
+    } finally {
+      if (mounted) setState(() => _evaluating = false);
+    }
+  }
+
+  void _showResult(int score, List<String> comments) {
+    final title = score >= 80
+        ? _t.scoreGreat
+        : (score >= 60 ? _t.scoreOk : _t.scoreLow);
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text.rich(
+                TextSpan(
+                  text: '$score',
+                  style: LuviaTheme.title.copyWith(fontSize: 52),
+                  children: [
+                    TextSpan(
+                      text: ' / 100',
+                      style: LuviaTheme.secondary.copyWith(
+                        fontSize: 18,
+                        letterSpacing: 0,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(title, style: LuviaTheme.section.copyWith(fontSize: 20)),
+              const SizedBox(height: 16),
+              for (final c in comments) ...[
+                const Divider(),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Text(_t.reasonText(c), style: LuviaTheme.body),
+                ),
+              ],
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: () => Navigator.pop(sheetContext),
+                child: Text(_t.close),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ── Görünüm ──
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      bottom: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(left: 20, bottom: 4),
-            child: Text(
-              _slotLabel(context, slot),
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-            ),
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+            child: Text(_t.kombinStudyosu, style: LuviaTheme.title),
           ),
-          Expanded(
-            child: items.isEmpty
-                ? Center(
-                    child: Text(
-                      AppLocalizations.of(context)!.buKategorideParca,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.black.withValues(alpha: 0.4),
-                      ),
-                    ),
-                  )
-                : _CarouselRow(
-                    key: ValueKey('$slot-${items.length}'),
-                    items: items,
-                    onIndexChanged: onChanged,
-                  ),
-          ),
+          Expanded(child: _content()),
         ],
       ),
     );
   }
 
-  // Yan kart (Tasarım B)
-  Widget _sideCard(String label, WardrobeItem? item) {
-    return GestureDetector(
-      onTap: () => _pickSide(label),
-      child: Container(
-        width: 72,
-        height: 72,
-        decoration: BoxDecoration(
-          color: item == null ? Colors.transparent : Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: LuviaTheme.primary.withValues(alpha: 0.3),
-            width: 1.2,
+  Widget _content() {
+    final wardrobe = _wardrobe;
+    if (wardrobe == null) {
+      return _failed
+          ? StateMessage.error(context, _retry)
+          : const Center(child: CircularProgressIndicator());
+    }
+    if (wardrobe.isEmpty) {
+      return StateMessage(
+        message: _t.studioEmpty,
+        actionLabel: _t.goToWardrobe,
+        onAction: widget.onOpenWardrobe,
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (_hasDress && _hasSeparates)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: PillRow(
+              children: [
+                ChoicePill(
+                  label: _t.studioSeparates,
+                  icon: ItemGroup.upper.icon,
+                  selected: !_dressMode,
+                  onTap: () => setState(() => _withDress = false),
+                ),
+                ChoicePill(
+                  label: _t.filterDress,
+                  icon: ItemGroup.dress.icon,
+                  selected: _dressMode,
+                  onTap: () => setState(() => _withDress = true),
+                ),
+              ],
+            ),
+          ),
+        for (final g in _wheels)
+          Expanded(flex: g == ItemGroup.dress ? 2 : 1, child: _wheel(g)),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+          child: Row(
+            spacing: 10,
+            children: [
+              _extraSlot(ItemGroup.accessory),
+              _extraSlot(ItemGroup.jewelry),
+              Expanded(
+                child: BusyButton(
+                  label: _t.degerlendir,
+                  busy: _evaluating,
+                  onPressed: _evaluate,
+                ),
+              ),
+            ],
           ),
         ),
-        clipBehavior: Clip.antiAlias,
-        child: item == null
-            ? Center(
-                child: Text(
-                  _slotLabel(context, label),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: LuviaTheme.primary.withValues(alpha: 0.5),
+      ],
+    );
+  }
+
+  Widget _wheel(ItemGroup g) {
+    final items = _items(g);
+    if (items.isEmpty) {
+      return Center(
+        child: Text(
+          _t.noItemInCategory(_t.groupLabel(g)),
+          style: LuviaTheme.secondary,
+        ),
+      );
+    }
+    return _ItemWheel(
+      // Gardırop değişince çark baştan kurulsun
+      key: ValueKey('$g-${items.map((i) => i.id).join()}'),
+      items: items,
+      initialId: _selected[g],
+      onSelected: (item) => _selected[g] = item.id,
+    );
+  }
+
+  /// Aksesuar ve takı isteğe bağlı: dokununca seçilir, dolu iken kaldırılır.
+  Widget _extraSlot(ItemGroup g) {
+    final item = _current(g, fallbackToFirst: false);
+    final label = _t.groupLabel(g);
+    return Semantics(
+      button: true,
+      label: item == null ? label : '${_t.removeItem}: ${_t.itemName(item)}',
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: item == null
+            ? () => _pickExtra(g)
+            : () => setState(() => _selected.remove(g)),
+        child: SizedBox.square(
+          dimension: 72,
+          child: item == null
+              ? DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: LuviaTheme.surface,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: LuviaTheme.line),
                   ),
-                ),
-              )
-            : Stack(
-                fit: StackFit.expand,
-                children: [
-                  item.processedImageUrl != null
-                      ? CachedNetworkImage(
-                          imageUrl: item.processedImageUrl!,
-                          fit: BoxFit.cover,
-                          memCacheWidth: 150,
-                        )
-                      : const Icon(Icons.checkroom),
-                  Positioned(
-                    top: 2,
-                    right: 2,
-                    child: GestureDetector(
-                      onTap: () => setState(() {
-                        if (label == 'Aksesuar') _accessory = null;
-                        if (label == 'Takı') _jewelry = null;
-                      }),
-                      child: Container(
-                        decoration: const BoxDecoration(
-                          color: Colors.black54,
-                          shape: BoxShape.circle,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(g.icon, size: 26),
+                      const SizedBox(height: 2),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            label,
+                            style: LuviaTheme.label.copyWith(fontSize: 12),
+                          ),
                         ),
-                        padding: const EdgeInsets.all(2),
-                        child: const Icon(
-                          Icons.close,
+                      ),
+                    ],
+                  ),
+                )
+              : Stack(
+                  children: [
+                    ItemTile(item, cacheWidth: 200),
+                    const Positioned(
+                      top: 4,
+                      right: 4,
+                      child: CircleAvatar(
+                        radius: 9,
+                        backgroundColor: LuviaTheme.ink,
+                        child: Icon(
+                          LuviaIcons.close,
                           size: 12,
                           color: Colors.white,
                         ),
                       ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
+        ),
       ),
     );
   }
 }
 
-// ── Ayrı widget: yatay çark satırı ──
-class _CarouselRow extends StatefulWidget {
+/// Yatay çark: ortadaki parça seçilidir, yandakiler soluk görünür.
+class _ItemWheel extends StatefulWidget {
   final List<WardrobeItem> items;
-  final ValueChanged<int> onIndexChanged;
-  const _CarouselRow({
+  final String? initialId;
+  final ValueChanged<WardrobeItem> onSelected;
+
+  const _ItemWheel({
     super.key,
     required this.items,
-    required this.onIndexChanged,
+    required this.initialId,
+    required this.onSelected,
   });
 
   @override
-  State<_CarouselRow> createState() => _CarouselRowState();
+  State<_ItemWheel> createState() => _ItemWheelState();
 }
 
-class _CarouselRowState extends State<_CarouselRow> {
+class _ItemWheelState extends State<_ItemWheel> {
+  late int _current;
   late final PageController _controller;
-  int _current = 0;
 
   @override
   void initState() {
     super.initState();
-    _controller = PageController(viewportFraction: 0.32);
+    final i = widget.items.indexWhere((e) => e.id == widget.initialId);
+    _current = i < 0 ? 0 : i;
+    _controller = PageController(initialPage: _current, viewportFraction: 0.42);
   }
 
   @override
@@ -569,46 +403,26 @@ class _CarouselRowState extends State<_CarouselRow> {
       itemCount: widget.items.length,
       onPageChanged: (i) {
         setState(() => _current = i);
-        widget.onIndexChanged(i);
+        widget.onSelected(widget.items[i]);
       },
       itemBuilder: (context, i) {
-        final item = widget.items[i];
-        final isCenter = i == _current;
-        return AnimatedOpacity(
-          duration: const Duration(milliseconds: 200),
-          opacity: isCenter ? 1.0 : 0.4,
-          child: AnimatedScale(
-            duration: const Duration(milliseconds: 200),
-            scale: isCenter ? 1.0 : 0.8,
-            child: Container(
-              margin: const EdgeInsets.symmetric(horizontal: 4),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: isCenter ? LuviaTheme.primary : Colors.transparent,
-                  width: 2.5,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    blurRadius: 8,
-                  ),
-                ],
+        final selected = i == _current;
+        return GestureDetector(
+          onTap: () => _controller.animateToPage(
+            i,
+            duration: const Duration(milliseconds: 250),
+            curve: Curves.easeOut,
+          ),
+          child: AnimatedOpacity(
+            duration: const Duration(milliseconds: 180),
+            opacity: selected ? 1 : 0.3,
+            child: AnimatedScale(
+              duration: const Duration(milliseconds: 180),
+              scale: selected ? 1 : 0.75,
+              child: Padding(
+                padding: const EdgeInsets.all(6),
+                child: ItemImage(widget.items[i]),
               ),
-              clipBehavior: Clip.antiAlias,
-              child: item.processedImageUrl != null
-                  ? CachedNetworkImage(
-                      imageUrl: item.processedImageUrl!,
-                      fit: BoxFit.cover,
-                      memCacheWidth: 200,
-                      placeholder: (c, u) => Container(color: LuviaTheme.bgTop),
-                      errorWidget: (c, u, e) => const Icon(Icons.checkroom),
-                    )
-                  : Container(
-                      color: LuviaTheme.bgTop,
-                      child: const Icon(Icons.checkroom),
-                    ),
             ),
           ),
         );

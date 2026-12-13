@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:mobile/l10n/app_localizations.dart';
-import 'package:mobile/main.dart';
+import '../l10n/app_localizations.dart';
+import '../main.dart';
 import '../models/wardrobe_item.dart';
 import '../services/api_service.dart';
 import '../services/auth_service.dart';
 import '../theme.dart';
+import '../utils/luvia_icons.dart';
+import '../utils/wardrobe_labels.dart';
+import '../widgets/common.dart';
+import 'auth_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -18,300 +21,163 @@ class ProfileScreenState extends State<ProfileScreen> {
   final _auth = AuthService();
   late Future<List<WardrobeItem>> _future;
 
+  AppLocalizations get _t => AppLocalizations.of(context)!;
+
   @override
   void initState() {
     super.initState();
-    _future = _api.getWardrobe();
+    _future = _api.getWardrobe()..ignore();
   }
 
   void refresh() {
-    // ← ekle
     setState(() {
-      _future = _api.getWardrobe();
+      _future = _api.getWardrobe()..ignore();
     });
   }
 
-  Future<void> _signOut() async {
-    final confirm = await showDialog<bool>(
+  Future<bool> _confirm(String title, String body, String action) async {
+    final result = await showDialog<bool>(
       context: context,
-      builder: (_) => AlertDialog(
-        title: Text(AppLocalizations.of(context)!.cikisYap),
-        content: Text(AppLocalizations.of(context)!.hesabindanCikmakIstedigine),
+      builder: (dialogContext) => AlertDialog(
+        title: Text(title),
+        content: Text(body),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(AppLocalizations.of(context)!.vazgec),
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(_t.vazgec),
           ),
           TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(
-              AppLocalizations.of(context)!.cikisYap,
-              style: TextStyle(color: Colors.red),
-            ),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            style: TextButton.styleFrom(foregroundColor: LuviaTheme.danger),
+            child: Text(action),
           ),
         ],
       ),
     );
-    if (confirm == true) {
-      await _auth.signOut();
-      // authStateChanges otomatik AuthScreen'e döndürür
-    }
+    return result ?? false;
+  }
+
+  Future<void> _openAuth() async {
+    await Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const AuthScreen()));
+    if (mounted) refresh();
+  }
+
+  Future<void> _signOut() async {
+    final ok = await _confirm(
+      _t.cikisYap,
+      _t.hesabindanCikmakIstedigine,
+      _t.cikisYap2,
+    );
+    if (ok) await _auth.signOut(); // gerisini authStateChanges halleder
   }
 
   Future<void> _deleteAccount() async {
-    final confirm = await showDialog<bool>(
+    final ok = await _confirm(_t.hesabimiSil, _t.hesabinVeTum, _t.hesabimiSil);
+    if (!ok || !mounted) return;
+
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final messenger = ScaffoldMessenger.of(context);
+    final t = _t;
+    showDialog<void>(
       context: context,
-      builder: (_) => AlertDialog(
-        title: Text(AppLocalizations.of(context)!.hesabimiSil),
-        content: Text(AppLocalizations.of(context)!.hesabinVeTum),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(AppLocalizations.of(context)!.vazgec),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(
-              AppLocalizations.of(context)!.hesabimiSil,
-              style: TextStyle(color: Colors.red),
-            ),
-          ),
-        ],
-      ),
+      barrierDismissible: false,
+      builder: (_) => const Center(child: CircularProgressIndicator()),
     );
 
-    if (confirm != true) return;
-
-    // Yükleme göstergesi
-    if (mounted) {
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (_) => const Center(child: CircularProgressIndicator()),
+    String? message;
+    try {
+      // Önce veriler (kullanıcı kimliği hâlâ geçerliyken), sonra hesap
+      await _api.deleteAccountData();
+      final error = await _auth.deleteAccount();
+      message = error == 'requires-recent-login' ? t.guvenlikIcinCikis : error;
+    } catch (e) {
+      debugPrint('Hesap silinemedi: $e');
+      message = t.deleteAccountFailed;
+    }
+    // Hesap silinince bu ekran kapanmış olabilir; yükleme penceresi yine kapanmalı
+    navigator.pop();
+    if (message != null) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(message), duration: const Duration(seconds: 5)),
       );
     }
-
-    try {
-      // 1. Önce DB verilerini sil (userId hâlâ geçerliyken)
-      await _api.deleteAccountData();
-      // 2. Sonra Firebase Auth hesabını sil
-      final error = await _auth.deleteAccount();
-
-      if (!mounted) return;
-      Navigator.pop(context); // yükleme dialogunu kapat
-
-      if (error == 'requires-recent-login') {
-        // Güvenlik: yeniden giriş gerekli
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppLocalizations.of(context)!.guvenlikIcinCikis),
-            duration: const Duration(seconds: 4),
-          ),
-        );
-        return;
-      }
-      if (error != null) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(error)));
-        return;
-      }
-      // Başarılı — authStateChanges otomatik başlangıca döndürür (anonim giriş yeniden başlar)
-    } catch (e) {
-      if (!mounted) return;
-      Navigator.pop(context); // yükleme dialogunu kapat
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Hesap silinemedi: $e')));
-    }
+    if (mounted) refresh();
   }
+
+  // ── Görünüm ──
 
   @override
   Widget build(BuildContext context) {
-    final user = FirebaseAuth.instance.currentUser;
-    final email = user?.email ?? 'Kullanıcı';
-    final initial = email.isNotEmpty ? email[0].toUpperCase() : '?';
-
+    final guest = _auth.isGuest;
     return SafeArea(
+      bottom: false,
       child: FutureBuilder<List<WardrobeItem>>(
         future: _future,
         builder: (context, snap) {
-          final items = snap.data ?? [];
+          final items = snap.data;
           return ListView(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
             children: [
-              // Başlık
               Text(
-                AppLocalizations.of(context)!.navProfile,
-                style: const TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                ),
+                guest ? _t.guestName : (_auth.currentUser?.email ?? ''),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: LuviaTheme.title.copyWith(fontSize: guest ? 28 : 22),
               ),
-              const SizedBox(height: 20),
-
-              // Kimlik kartı
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(24),
-                  gradient: const LinearGradient(
-                    colors: [LuviaTheme.primary, LuviaTheme.primaryDark],
+              if (items != null)
+                Text(_t.pieceCount(items.length), style: LuviaTheme.secondary),
+              if (guest) ...[
+                const SizedBox(height: 16),
+                Panel(
+                  color: LuviaTheme.rose,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(_t.guestMode, style: LuviaTheme.body),
+                      const SizedBox(height: 14),
+                      FilledButton(
+                        onPressed: _openAuth,
+                        child: Text(_t.kaydolVeyaGiris),
+                      ),
+                    ],
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: LuviaTheme.primary.withOpacity(0.3),
-                      blurRadius: 20,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
                 ),
-                child: Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 30,
-                      backgroundColor: Colors.white,
-                      child: Text(
-                        initial,
-                        style: const TextStyle(
-                          fontSize: 26,
-                          fontWeight: FontWeight.bold,
-                          color: LuviaTheme.primary,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            email,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            AppLocalizations.of(
-                              context,
-                            )!.memberItemCount(items.length),
-                            style: TextStyle(
-                              color: Colors.white.withOpacity(0.85),
-                              fontSize: 13,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 24),
-
-              // Gardırop istatistikleri
-              Text(
-                AppLocalizations.of(context)!.gardirobun,
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 12),
-              _statsGrid(items),
-              const SizedBox(height: 24),
-
-              // Renk paleti
-              if (items.isNotEmpty) ...[
-                Text(
-                  AppLocalizations.of(context)!.renkPaletin,
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 12),
-                _colorPalette(items),
-                const SizedBox(height: 24),
               ],
-
-              // Gardırop karnesi (öneri)
-              _wardrobeAdvice(items),
-              const SizedBox(height: 24),
-
-              // Dil seçici
-              Container(
-                margin: const EdgeInsets.only(bottom: 12),
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Row(
-                  children: [
-                    const Icon(Icons.language, color: LuviaTheme.primary),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(AppLocalizations.of(context)!.dilLanguage),
-                    ),
-                    DropdownButton<String>(
-                      value: Localizations.localeOf(context).languageCode,
-                      underline: const SizedBox(),
-                      items: [
-                        DropdownMenuItem(
-                          value: 'tr',
-                          child: Text(AppLocalizations.of(context)!.turkce),
-                        ),
-                        const DropdownMenuItem(
-                          value: 'en',
-                          child: Text('English'),
-                        ),
-                      ],
-                      onChanged: (code) {
-                        if (code != null) {
-                          LuviaApp.setLocale(context, Locale(code));
-                        }
-                      },
-                    ),
-                  ],
+              const SizedBox(height: 28),
+              if (snap.hasError)
+                StateMessage.error(context, refresh)
+              else if (items == null)
+                const Padding(
+                  padding: EdgeInsets.all(40),
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              else
+                ..._wardrobe(items),
+              const SizedBox(height: 28),
+              const Divider(),
+              const SizedBox(height: 16),
+              _languageRow(),
+              const SizedBox(height: 8),
+              // Misafir çıkış yaparsa kıyafetlerine bir daha ulaşamaz
+              if (!guest)
+                _actionRow(
+                  LuviaIcons.signOut,
+                  _t.cikisYap2,
+                  LuviaTheme.ink,
+                  _signOut,
                 ),
-              ),
-
-              // Çıkış
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: _signOut,
-                  icon: const Icon(Icons.logout, color: Colors.red),
-                  label: Text(
-                    AppLocalizations.of(context)!.cikisYap2,
-                    style: TextStyle(color: Colors.red),
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(50),
-                    side: const BorderSide(color: Colors.red),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                child: TextButton.icon(
-                  onPressed: _deleteAccount,
-                  icon: const Icon(
-                    Icons.delete_forever,
-                    color: Colors.red,
-                    size: 20,
-                  ),
-                  label: Text(
-                    AppLocalizations.of(context)!.hesabimiSil,
-                    style: TextStyle(color: Colors.red),
-                  ),
-                ),
+              _actionRow(
+                LuviaIcons.trash,
+                _t.hesabimiSil,
+                LuviaTheme.danger,
+                _deleteAccount,
               ),
               const SizedBox(height: 16),
-              Center(
-                child: Text(
-                  AppLocalizations.of(context)!.luviaV,
-                  style: const TextStyle(fontSize: 12, color: Colors.black38),
-                ),
+              Text(
+                _t.luviaV,
+                style: LuviaTheme.secondary.copyWith(fontSize: 12),
               ),
             ],
           );
@@ -320,243 +186,168 @@ class ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _statsGrid(List<WardrobeItem> items) {
-    final ust = items
-        .where(
-          (i) =>
-              i.kind == 'Clothing' &&
-              {
-                'TShirt',
-                'Shirt',
-                'Sweater',
-                'Hoodie',
-                'Cardigan',
-                'Jacket',
-                'Coat',
-                'Blazer',
-              }.contains(i.category),
-        )
-        .length;
-    final alt = items
-        .where(
-          (i) =>
-              i.kind == 'Clothing' &&
-              {
-                'Jeans',
-                'Pants',
-                'Shorts',
-                'Skirt',
-                'Sweatpants',
-              }.contains(i.category),
-        )
-        .length;
-    final elbise = items.where((i) => i.category == 'Dress').length;
-    final ayakkabi = items.where((i) => i.kind == 'Shoes').length;
-    final aksesuar = items.where((i) => i.kind == 'Accessory').length;
-    final taki = items.where((i) => i.kind == 'Jewelry').length;
+  List<Widget> _wardrobe(List<WardrobeItem> items) => [
+    Text(_t.gardirobun, style: LuviaTheme.section),
+    const SizedBox(height: 4),
+    Text(_advice(items), style: LuviaTheme.secondary),
+    if (items.isNotEmpty) ...[
+      const SizedBox(height: 16),
+      _groupCounts(items),
+      const SizedBox(height: 28),
+      Text(_t.renkPaletin, style: LuviaTheme.section),
+      const SizedBox(height: 12),
+      _colorBar(items),
+    ],
+  ];
 
-    final stats = [
-      (AppLocalizations.of(context)!.upper, ust, Icons.checkroom),
-      (AppLocalizations.of(context)!.lower, alt, Icons.dry_cleaning),
-      (AppLocalizations.of(context)!.filterDress, elbise, Icons.woman),
-      (AppLocalizations.of(context)!.shoes, ayakkabi, Icons.ice_skating),
-      (AppLocalizations.of(context)!.filterAccessory, aksesuar, Icons.watch),
-      (AppLocalizations.of(context)!.filterJewelry, taki, Icons.diamond),
-    ];
-
-    return GridView.count(
-      crossAxisCount: 3,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      crossAxisSpacing: 12,
-      mainAxisSpacing: 12,
-      childAspectRatio: 1.1,
-      children: stats
-          .map(
-            (s) => Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(18),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.04),
-                    blurRadius: 10,
-                  ),
-                ],
+  /// Hangi bölümün dolu, hangisinin eksik olduğu çubuklardan okunur.
+  Widget _groupCounts(List<WardrobeItem> items) {
+    final counts = {
+      for (final g in ItemGroup.values) g: items.inGroup(g).length,
+    };
+    final max = counts.values.reduce((a, b) => a > b ? a : b);
+    return Column(
+      spacing: 10,
+      children: [
+        for (final e in counts.entries)
+          Row(
+            children: [
+              Icon(e.key.icon, size: 22, color: LuviaTheme.inkSoft),
+              const SizedBox(width: 10),
+              SizedBox(
+                width: MediaQuery.textScalerOf(context).scale(84),
+                child: Text(_t.groupLabel(e.key), style: LuviaTheme.label),
               ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(s.$3, color: LuviaTheme.primary, size: 22),
-                  const SizedBox(height: 6),
-                  Text(
-                    '${s.$2}',
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: FractionallySizedBox(
+                    widthFactor: max == 0 ? 0 : e.value / max,
+                    child: Container(
+                      height: 10,
+                      decoration: BoxDecoration(
+                        color: LuviaTheme.primary,
+                        borderRadius: BorderRadius.circular(3),
+                      ),
                     ),
                   ),
-                  Text(
-                    s.$1,
-                    style: const TextStyle(fontSize: 11, color: Colors.black54),
-                  ),
-                ],
+                ),
               ),
-            ),
-          )
-          .toList(),
+              SizedBox(
+                width: MediaQuery.textScalerOf(context).scale(32),
+                child: Text(
+                  '${e.value}',
+                  textAlign: TextAlign.right,
+                  style: LuviaTheme.label,
+                ),
+              ),
+            ],
+          ),
+      ],
     );
   }
 
-  Widget _colorPalette(List<WardrobeItem> items) {
-    // Renk sayımı
+  /// Gardıroptaki renklerin gerçek oranı, tek şeritte.
+  Widget _colorBar(List<WardrobeItem> items) {
     final counts = <String, int>{};
     for (final i in items) {
       counts[i.color] = (counts[i.color] ?? 0) + 1;
     }
     final sorted = counts.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
-    final top = sorted.take(6).toList();
 
-    return Wrap(
-      spacing: 10,
-      runSpacing: 10,
-      children: top
-          .map(
-            (e) => Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.03),
-                    blurRadius: 8,
-                  ),
-                ],
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 16,
-                    height: 16,
-                    decoration: BoxDecoration(
-                      color: _colorFor(e.key),
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.black12),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          height: 44,
+          foregroundDecoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Colors.black.withValues(alpha: 0.12)),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final e in sorted)
+                  Expanded(
+                    flex: e.value,
+                    child: ColoredBox(
+                      color: itemColors[e.key] ?? LuviaTheme.line,
                     ),
                   ),
-                  const SizedBox(width: 8),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 16,
+          runSpacing: 8,
+          children: [
+            for (final e in sorted.take(6))
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 6,
+                children: [
+                  ColorDot(itemColors[e.key] ?? LuviaTheme.line, size: 12),
                   Text(
-                    '${e.key} (${e.value})',
-                    style: const TextStyle(fontSize: 12),
+                    '${_t.colorLabel(e.key)} ${e.value}',
+                    style: LuviaTheme.label,
                   ),
                 ],
               ),
-            ),
-          )
-          .toList(),
+          ],
+        ),
+      ],
     );
   }
 
-  // Renk ismini yaklaşık bir Color'a çevir (görsel için)
-  Color _colorFor(String name) {
-    const map = {
-      'Black': Color(0xFF1A1A1A),
-      'White': Color(0xFFF5F5F5),
-      'Gray': Color(0xFF9E9E9E),
-      'Navy': Color(0xFF1A237E),
-      'Blue': Color(0xFF2196F3),
-      'Red': Color(0xFFE53935),
-      'Green': Color(0xFF43A047),
-      'Yellow': Color(0xFFFDD835),
-      'Beige': Color(0xFFD7CCC8),
-      'Brown': Color(0xFF6D4C41),
-      'Pink': Color(0xFFEC407A),
-      'Purple': Color(0xFF8E24AA),
-      'Orange': Color(0xFFFB8C00),
-      'Cream': Color(0xFFFFF8E1),
-      'RoseGold': Color(0xFFB76E79),
-    };
-    return map[name] ?? Colors.grey;
+  String _advice(List<WardrobeItem> items) {
+    if (items.isEmpty) return _t.adviceEmpty;
+    final upper = items.inGroup(ItemGroup.upper).length;
+    final lower = items.inGroup(ItemGroup.lower).length;
+    if (upper == 0) return _t.adviceNoUpper;
+    if (lower == 0) return _t.adviceNoLower;
+    if (items.inGroup(ItemGroup.shoes).isEmpty) return _t.adviceNoShoes;
+    if (upper < lower * 2) return _t.adviceMoreUpper;
+    return _t.adviceBalanced;
   }
 
-  Widget _wardrobeAdvice(List<WardrobeItem> items) {
-    String advice;
-    IconData icon;
-
-    if (items.isEmpty) {
-      advice = AppLocalizations.of(context)!.adviceEmpty;
-      icon = Icons.add_circle_outline;
-    } else {
-      final ust = items
-          .where(
-            (i) =>
-                i.kind == 'Clothing' &&
-                {
-                  'TShirt',
-                  'Shirt',
-                  'Sweater',
-                  'Hoodie',
-                  'Cardigan',
-                  'Jacket',
-                  'Coat',
-                  'Blazer',
-                }.contains(i.category),
-          )
-          .length;
-      final alt = items
-          .where(
-            (i) =>
-                i.kind == 'Clothing' &&
-                {
-                  'Jeans',
-                  'Pants',
-                  'Shorts',
-                  'Skirt',
-                  'Sweatpants',
-                }.contains(i.category),
-          )
-          .length;
-      final ayakkabi = items.where((i) => i.kind == 'Shoes').length;
-
-      if (ust == 0) {
-        advice = AppLocalizations.of(context)!.adviceNoUpper;
-        icon = Icons.checkroom;
-      } else if (alt == 0) {
-        advice = AppLocalizations.of(context)!.adviceNoLower;
-        icon = Icons.dry_cleaning;
-      } else if (ayakkabi == 0) {
-        advice = AppLocalizations.of(context)!.adviceNoShoes;
-        icon = Icons.ice_skating;
-      } else if (ust < alt * 2) {
-        advice = AppLocalizations.of(context)!.adviceMoreUpper;
-        icon = Icons.auto_awesome;
-      } else {
-        advice = AppLocalizations.of(context)!.adviceBalanced;
-        icon = Icons.check_circle_outline;
-      }
-    }
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: LuviaTheme.bgTop,
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: Row(
+  Widget _languageRow() {
+    final current = Localizations.localeOf(context).languageCode;
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: const Icon(LuviaIcons.globe, color: LuviaTheme.ink, size: 24),
+      title: Text(_t.dilLanguage, style: LuviaTheme.body),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 8,
         children: [
-          Icon(icon, color: LuviaTheme.primary),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              advice,
-              style: const TextStyle(fontSize: 13, height: 1.4),
+          for (final (code, name) in const [
+            ('tr', 'Türkçe'),
+            ('en', 'English'),
+          ])
+            ChoicePill(
+              label: name,
+              selected: code == current,
+              onTap: () => LuviaApp.setLocale(context, Locale(code)),
             ),
-          ),
         ],
       ),
     );
   }
+
+  Widget _actionRow(
+    IconData icon,
+    String label,
+    Color color,
+    VoidCallback onTap,
+  ) => ListTile(
+    contentPadding: EdgeInsets.zero,
+    leading: Icon(icon, color: color, size: 24),
+    title: Text(label, style: LuviaTheme.body.copyWith(color: color)),
+    onTap: onTap,
+  );
 }

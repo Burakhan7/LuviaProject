@@ -19,16 +19,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guestMode =>
-      'You\'re in guest mode. Sign up or log in to keep your clothes permanently.';
+      'You are browsing as a guest. Create an account to keep your clothes.';
 
   @override
   String guestItemsWarn(int count) {
-    return 'You have $count items. They may be lost if you don\'t sign up — secure your account.';
+    return 'You have $count items. Create an account so you don\'t lose them.';
   }
 
   @override
   String guestItemsCollected(int count) {
-    return 'You\'ve collected $count items! Sign up now so you don\'t lose them.';
+    return 'You have $count items. Create an account so you don\'t lose them.';
   }
 
   @override
@@ -76,7 +76,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addMoreClothes => 'Add more clothes to create an outfit';
 
   @override
-  String get tryAgain => 'Try Again';
+  String get tryAgain => 'Try again';
 
   @override
   String get todayOutfitReady => 'Today\'s outfit is ready';
@@ -91,10 +91,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get total => 'Total';
 
   @override
-  String get upper => 'Upper';
+  String get upper => 'Tops';
 
   @override
-  String get lower => 'Lower';
+  String get lower => 'Bottoms';
 
   @override
   String get shoes => 'Shoes';
@@ -103,29 +103,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noClothesYet => 'You haven\'t added any clothes yet';
 
   @override
-  String get kaydolVeyaGiris => 'Sign Up or Log In';
+  String get kaydolVeyaGiris => 'Sign up or log in';
 
   @override
   String get bugunNeGiysek => 'What should we wear today?';
 
   @override
-  String get sonEklenenler => 'Recently Added';
+  String get sonEklenenler => 'Recently added';
 
   @override
-  String get havaDurumunaGore => 'Weather-based suggestion';
+  String get havaDurumunaGore => 'Weather-based outfits';
 
   @override
-  String get izinVer => 'Grant Permission';
+  String get izinVer => 'Allow';
 
   @override
-  String get bugununKombini => 'Today\'s Outfit';
+  String get bugununKombini => 'Today\'s outfit';
 
   @override
   String get bugunIcinGardirobuna =>
       'We\'ve prepared a special outfit from your wardrobe for today';
 
   @override
-  String get bugununKombininiGor => 'See Today\'s Outfit';
+  String get bugununKombininiGor => 'Show the outfit';
 
   @override
   String get kombinOlusturmakIcin => 'Add more clothes to create an outfit';
@@ -163,45 +163,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String get guncellendi => 'Updated';
 
   @override
-  String get gardirobum => 'My Wardrobe';
+  String get gardirobum => 'My wardrobe';
 
   @override
   String get gardirobunBos => 'Your wardrobe is empty';
 
   @override
   String get ilkKiyafetiniEkle =>
-      'Add your first item and Luvia will start suggesting outfits for you. Full-body or single item, it doesn\'t matter.';
+      'Take a photo of one item or your whole outfit. We clean up the background.';
 
   @override
-  String get fotografEkle => 'Add Photo';
+  String get fotografEkle => 'Add photo';
 
   @override
-  String get musaitDegil => 'Unavailable';
+  String get musaitDegil => 'Not in outfits';
 
   @override
-  String get buBaglamIcin => 'We\'ve shown enough suggestions for this context';
+  String get buBaglamIcin =>
+      'That is all we have for these choices. Try another occasion or season.';
 
   @override
-  String get konumIzni => 'Location Permission';
+  String get konumIzni => 'Location permission';
 
   @override
-  String get ayarlariAc => 'Open Settings';
+  String get ayarlariAc => 'Open settings';
 
   @override
-  String get kombinOner => 'Suggest an Outfit';
+  String get kombinOner => 'Suggest an outfit';
 
   @override
   String get kombininHazirOlsun => 'Get your outfit ready';
 
   @override
-  String get buBaglamaUygun => 'No suitable outfit found for this context.';
+  String get buBaglamaUygun => 'No outfit fits these choices.';
 
   @override
   String get degerlendirmeIcinEn =>
       'At least 2 items must be selected for evaluation.';
 
   @override
-  String get kombinStudyosu => 'Outfit Studio';
+  String get kombinStudyosu => 'Outfit studio';
 
   @override
   String get degerlendir => 'Evaluate';
@@ -219,7 +220,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vazgec => 'Cancel';
 
   @override
-  String get hesabimiSil => 'Delete My Account';
+  String get hesabimiSil => 'Delete my account';
 
   @override
   String get hesabinVeTum =>
@@ -230,19 +231,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'For security reasons, you can delete your account after logging out and logging in again.';
 
   @override
-  String get gardirobun => 'Your Wardrobe';
+  String get gardirobun => 'Your wardrobe';
 
   @override
-  String get renkPaletin => 'Your Color Palette';
+  String get renkPaletin => 'Your colors';
 
   @override
-  String get dilLanguage => 'Language / Dil';
+  String get dilLanguage => 'Language';
 
   @override
   String get turkce => 'Turkish';
 
   @override
-  String get cikisYap2 => 'Log Out';
+  String get cikisYap2 => 'Log out';
 
   @override
   String get luviaV => 'Luvia v1.0';
@@ -251,23 +252,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get todayShort => 'Today';
 
   @override
-  String get addSingleTitle => 'Add Item';
+  String get addSingleTitle => 'Single item';
 
   @override
-  String get addSingleSubtitle => 'Photo of a single item';
+  String get addSingleSubtitle => 'A photo of one item';
 
   @override
-  String get captureOutfitTitle => 'Capture Outfit';
+  String get captureOutfitTitle => 'Full body';
 
   @override
-  String get captureOutfitSubtitle => 'Full-body photo';
+  String get captureOutfitSubtitle => 'Adds each piece you are wearing';
 
   @override
   String get gallery => 'Gallery';
 
   @override
   String get cameraTutorial =>
-      'Add clothes here 👕\nMultiple photos at once: 3 full-body, 5 single items 📸';
+      'Add your clothes here.\nPick up to 3 full-body or 5 single-item photos at once.';
 
   @override
   String get capture => 'Capture';
@@ -287,13 +288,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get season => 'Season';
 
   @override
-  String get environment => 'Environment';
+  String get environment => 'Occasion';
 
   @override
-  String get colorPreference => 'Color preference';
+  String get colorPreference => 'Color';
 
   @override
-  String get stylePreference => 'Style preference';
+  String get stylePreference => 'Style';
 
   @override
   String get selectSeasonEnv =>
@@ -315,10 +316,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get seasonWinter => 'Winter';
 
   @override
-  String get seasonMid => 'Mid-Season';
+  String get seasonMid => 'Mid-season';
 
   @override
-  String get seasonAll => 'All Seasons';
+  String get seasonAll => 'All seasons';
 
   @override
   String get formalityHome => 'Home';
@@ -327,7 +328,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get formalityCasual => 'Casual';
 
   @override
-  String get formalitySmart => 'Smart';
+  String get formalitySmart => 'Smart casual';
 
   @override
   String get formalityBusiness => 'Business';
@@ -351,7 +352,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get styleBohemian => 'Bohemian';
 
   @override
-  String get styleSurprise => 'Surprise 🎲';
+  String get styleSurprise => 'Surprise';
 
   @override
   String get colorBlack => 'Black';
@@ -405,17 +406,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get colorTurquoise => 'Turquoise';
 
   @override
-  String get createOutfit => 'Create Outfit';
+  String get createOutfit => 'Create outfit';
 
   @override
-  String get suggestAnother => 'Suggest Another';
+  String get suggestAnother => 'Suggest another';
 
   @override
   String get ok => 'OK';
 
   @override
   String noItemInCategory(String slot) {
-    return 'No items in $slot category.';
+    return 'No items in $slot yet';
   }
 
   @override
@@ -445,11 +446,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adviceBalanced =>
-      'Your wardrobe looks balanced! Add different colors to increase variety.';
+      'Your wardrobe is balanced. New colors would add more options.';
 
   @override
   String get adviceEmpty =>
-      'Your wardrobe is empty. Add a few items to start getting outfit suggestions!';
+      'Your wardrobe is empty. Add a few items to get outfit suggestions.';
 
   @override
   String get navHome => 'Home';
@@ -479,10 +480,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get forgotPassword => 'Forgot password';
 
   @override
-  String get login => 'Log In';
+  String get login => 'Log in';
 
   @override
-  String get register => 'Sign Up';
+  String get register => 'Sign up';
 
   @override
   String get noAccountRegister => 'Don\'t have an account? Sign up';
@@ -505,7 +506,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emailPasswordRequired => 'Email and password are required';
 
   @override
-  String get addClothesFirst => 'Shall we add an item first? 👕';
+  String get addClothesFirst => 'Add a few clothes to your wardrobe first.';
 
   @override
   String memberItemCount(int count) {
@@ -517,7 +518,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String noItemInFilter(String filter) {
-    return 'No items in \"$filter\" category';
+    return 'Nothing here yet: $filter';
   }
 
   @override
@@ -564,4 +565,260 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tipNice => 'Nice weather.';
+
+  @override
+  String get catTShirt => 'T-shirt';
+
+  @override
+  String get catShirt => 'Shirt';
+
+  @override
+  String get catSweater => 'Sweater';
+
+  @override
+  String get catHoodie => 'Hoodie';
+
+  @override
+  String get catCardigan => 'Cardigan';
+
+  @override
+  String get catJacket => 'Jacket';
+
+  @override
+  String get catCoat => 'Coat';
+
+  @override
+  String get catBlazer => 'Blazer';
+
+  @override
+  String get catJeans => 'Jeans';
+
+  @override
+  String get catPants => 'Pants';
+
+  @override
+  String get catShorts => 'Shorts';
+
+  @override
+  String get catSkirt => 'Skirt';
+
+  @override
+  String get catDress => 'Dress';
+
+  @override
+  String get catSweatpants => 'Sweatpants';
+
+  @override
+  String get catSneakers => 'Sneakers';
+
+  @override
+  String get catBoots => 'Boots';
+
+  @override
+  String get catHeels => 'Heels';
+
+  @override
+  String get catSandals => 'Sandals';
+
+  @override
+  String get catHat => 'Hat';
+
+  @override
+  String get catBag => 'Bag';
+
+  @override
+  String get catNecklace => 'Necklace';
+
+  @override
+  String get catEarrings => 'Earrings';
+
+  @override
+  String get catRing => 'Ring';
+
+  @override
+  String get catBracelet => 'Bracelet';
+
+  @override
+  String get catWatch => 'Watch';
+
+  @override
+  String get catBrooch => 'Brooch';
+
+  @override
+  String get errGeneric =>
+      'Something went wrong. Check your connection and try again.';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get category => 'Category';
+
+  @override
+  String get color => 'Color';
+
+  @override
+  String get anyOption => 'Any';
+
+  @override
+  String get skip => 'Skip';
+
+  @override
+  String get seeAll => 'See all';
+
+  @override
+  String get addItem => 'Add';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get refresh => 'Refresh';
+
+  @override
+  String get itemAdded => 'Added to your wardrobe';
+
+  @override
+  String get itemDeleted => 'Deleted';
+
+  @override
+  String get deleteItemTitle => 'Delete this item?';
+
+  @override
+  String deleteItemBody(String item) {
+    return '$item will be permanently removed from your wardrobe.';
+  }
+
+  @override
+  String bulkProgress(int current, int total) {
+    return 'Adding clothes: $current/$total';
+  }
+
+  @override
+  String bulkDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos added',
+      one: '1 photo added',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bulkPartial(int count, int failed) {
+    return '$count added, $failed failed';
+  }
+
+  @override
+  String get uploadingItem => 'Processing photo';
+
+  @override
+  String get useInOutfits => 'Use in outfits';
+
+  @override
+  String get useInOutfitsHint =>
+      'Turn off if it is in the laundry or lent out.';
+
+  @override
+  String get layeredNote => 'Detected as a layered item';
+
+  @override
+  String get cardTip =>
+      'Tap an item to edit it, leave it out of outfits or delete it.';
+
+  @override
+  String get dailyError => 'Couldn\'t load today\'s outfit.';
+
+  @override
+  String get dailyPrompt =>
+      'Let\'s pick an outfit for today from your wardrobe and the weather.';
+
+  @override
+  String matchPercent(int score) {
+    return '$score% match';
+  }
+
+  @override
+  String weatherOn(int temp, String season) {
+    return '$temp°, $season';
+  }
+
+  @override
+  String get weatherHint => 'Sets the season for you';
+
+  @override
+  String get locErrServiceOff =>
+      'Location is turned off. Turn it on and try again.';
+
+  @override
+  String get locErrForever =>
+      'Location permission is off. You can allow it in settings.';
+
+  @override
+  String get locErrDenied =>
+      'Weather-based suggestions need location permission.';
+
+  @override
+  String get locErrUnknown =>
+      'Couldn\'t get your location. Try again in a moment.';
+
+  @override
+  String pickSlot(String slot) {
+    return 'Choose $slot';
+  }
+
+  @override
+  String get studioSeparates => 'Top and bottom';
+
+  @override
+  String get scoreGreat => 'A great outfit';
+
+  @override
+  String get scoreOk => 'Not bad';
+
+  @override
+  String get scoreLow => 'Needs some work';
+
+  @override
+  String get studioEmpty =>
+      'Add a few items to your wardrobe to build outfits here.';
+
+  @override
+  String get goToWardrobe => 'Go to wardrobe';
+
+  @override
+  String get removeItem => 'Remove';
+
+  @override
+  String get guestName => 'Guest';
+
+  @override
+  String pieceCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get resetSent => 'We sent a password reset link to your email.';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get deleteAccountFailed =>
+      'Couldn\'t delete your account. Try again later.';
+
+  @override
+  String rainChance(int percent) {
+    return '$percent%';
+  }
 }
