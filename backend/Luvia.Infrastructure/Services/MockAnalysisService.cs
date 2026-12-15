@@ -48,4 +48,5 @@ public class MockAnalysisService : IImageAnalysisService
         return new List<ImageAnalysisResult> { single };
     }
     public Task DeleteImageAsync(string imageUrl, CancellationToken ct = default) => Task.CompletedTask;
+    public Task DeleteUserFilesAsync(string userId, CancellationToken ct = default) => Task.CompletedTask;
 }

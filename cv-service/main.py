@@ -1,7 +1,8 @@
 # main.py — Luvia CV servisi (gerçek FashionCLIP + renk analizi)
 from io import BytesIO
+import re
+from urllib.parse import urlparse, unquote
 
-import requests
 import torch
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
@@ -57,6 +58,43 @@ _cred = credentials.Certificate("firebase-key.json")
 firebase_admin.initialize_app(_cred, {"storageBucket": BUCKET_NAME})
 _bucket = storage.bucket()
 print("[i] Firebase Storage bağlı.")
+
+_USER_DIR = re.compile(r"^users/([A-Za-z0-9]{1,128})/")
+
+
+def _blob_path(url: str) -> str | None:
+    """Bizim bucket'taki bir dosyanın Storage yolunu döndürür; başka bir adresse None.
+    İki biçim var: uygulamanın download URL'i (firebasestorage.googleapis.com/v0/b/<bucket>/o/<yol>)
+    ve CV'nin imzalı URL'i (storage.googleapis.com/<bucket>/<yol>)."""
+    u = urlparse(url)
+    if u.scheme != "https":
+        return None
+    if u.netloc == "firebasestorage.googleapis.com":
+        prefix = f"/v0/b/{BUCKET_NAME}/o/"
+    elif u.netloc == "storage.googleapis.com":
+        prefix = f"/{BUCKET_NAME}/"
+    else:
+        return None
+    if not u.path.startswith(prefix):
+        return None
+    path = unquote(u.path[len(prefix):])
+    return path if path and ".." not in path.split("/") else None
+
+
+def _user_dir(path: str) -> str:
+    """users/<uid>/... altındaki dosya için 'users/<uid>/', eski düz klasörler için ''."""
+    m = _USER_DIR.match(path)
+    return m.group(0) if m else ""
+
+
+def _delete_blob(path: str):
+    try:
+        _bucket.blob(path).delete()
+        print(f">>> Silindi: {path}")
+        return True
+    except Exception as e:
+        print(f">>> Silinemedi ({path}): {e}")
+        return False
 
 # ── Etiketler: prompt -> .NET ENUM İSMİ (birebir eşleşmeli!) ──
 # Her kategori için birkaç tarif; skorları ortalanır (classify).
@@ -188,11 +226,10 @@ class AnalyzeResponse(BaseModel):
     lowConfidenceFields: list[str] = []
 
 
-def download_image(url: str) -> Image.Image:
+def download_image(path: str) -> Image.Image:
+    """Görseli Storage'dan admin yetkisiyle okur (link/token gerekmez)."""
     try:
-        resp = requests.get(url, timeout=15)
-        resp.raise_for_status()
-        img = Image.open(BytesIO(resp.content))
+        img = Image.open(BytesIO(_bucket.blob(path).download_as_bytes(timeout=15)))
         img = ImageOps.exif_transpose(img)
         return img.convert("RGB")
     except Exception as e:
@@ -230,13 +267,22 @@ def remove_background(img: Image.Image) -> Image.Image:
     return remove(img).convert("RGBA")
 
 
-def upload_to_storage(img: Image.Image) -> str:
-    """İşlenmiş görüntüyü Firebase Storage'a yükler, erişilebilir URL döndürür."""
+def source_path(url: str) -> str:
+    """İstekteki görsel adresini Storage yoluna çevirir; bizim bucket'ta değilse reddeder."""
+    path = _blob_path(url)
+    if path is None:
+        raise HTTPException(status_code=400, detail="Görsel Luvia deposunda değil.")
+    return path
+
+
+def upload_to_storage(img: Image.Image, folder: str = "") -> str:
+    """İşlenmiş görüntüyü Firebase Storage'a yükler, erişilebilir URL döndürür.
+    folder: kullanıcının klasörü ('users/<uid>/'); eski yüklemelerde boş."""
     buffer = BytesIO()
     img.save(buffer, format="PNG")
     buffer.seek(0)
 
-    blob = _bucket.blob(f"processed/{uuid.uuid4()}.png")
+    blob = _bucket.blob(f"{folder}processed/{uuid.uuid4()}.png")
     blob.upload_from_file(buffer, content_type="image/png")
 
     # make_public yerine imzalı URL (uniform bucket access ile de çalışır)
@@ -246,7 +292,8 @@ def upload_to_storage(img: Image.Image) -> str:
 
 @app.post("/analyze", response_model=AnalyzeResponse)
 def analyze(req: AnalyzeRequest):
-    img = download_image(req.imageUrl)
+    src = source_path(req.imageUrl)
+    img = download_image(src)
 
     # 1) Arka planı sil (Cutout oluştur)
     try:
@@ -262,11 +309,15 @@ def analyze(req: AnalyzeRequest):
     # 3) Storage'a yükle
     try:
         print(">>> Storage'a yükleniyor...")
-        result["processedImageUrl"] = upload_to_storage(cutout)
-        print(f">>> Yüklendi: {result['processedImageUrl']}")
+        result["processedImageUrl"] = upload_to_storage(cutout, _user_dir(src))
+        print(">>> Yüklendi.")
     except Exception as e:
         print(f">>> HATA: {e}")
         result["processedImageUrl"] = None
+
+    # 4) Kesim kaydedildiyse orijinal fotoğrafı tutma (gizlilik: yüz, ev, kişi...)
+    if result["processedImageUrl"]:
+        _delete_blob(src)
 
     return AnalyzeResponse(**result)
 
@@ -470,7 +521,8 @@ class FullbodyResponse(BaseModel):
 @app.post("/analyze-fullbody", response_model=FullbodyResponse)
 def analyze_fullbody(req: AnalyzeRequest):
     t0 = time.time()
-    img = download_image(req.imageUrl)
+    src = source_path(req.imageUrl)
+    img = download_image(src)
     t_download = time.time()
 
     seg = segment(img)
@@ -501,9 +553,11 @@ def analyze_fullbody(req: AnalyzeRequest):
     t_analyze = time.time()
 
     # ── AŞAMA 2: Tüm görselleri PARALEL yükle ──
+    folder = _user_dir(src)
+
     def upload_one(cutout):
         try:
-            return upload_to_storage(cutout)
+            return upload_to_storage(cutout, folder)
         except Exception as e:
             print(f">>> Parça yükleme hatası: {e}")
             return None
@@ -519,6 +573,10 @@ def analyze_fullbody(req: AnalyzeRequest):
         items.append(AnalyzeResponse(**result))
 
     t_upload = time.time()
+
+    # Bütün kesimler kaydedildiyse boydan fotoğrafı tutma (yüz ve kişi bilgisi içerir)
+    if all(urls):
+        _delete_blob(src)
 
     # ── ÖLÇÜM ──
     print(f">>> SÜRELER: indir={t_download-t0:.1f}s  segment={t_segment-t_download:.1f}s  "
@@ -538,19 +596,22 @@ class DeleteImageRequest(BaseModel):
 
 @app.post("/delete-image")
 def delete_image(req: DeleteImageRequest):
-    """processed/ altındaki bir görseli Storage'dan siler."""
-    try:
-        # İmzalı URL'den blob yolunu çıkar: .../processed/<uuid>.png?...
-        from urllib.parse import urlparse, unquote
-        path = urlparse(req.imageUrl).path          # /kombinv1.../processed/xxx.png
-        # bucket adından sonrasını al
-        if "/processed/" in path:
-            blob_path = "processed/" + path.split("/processed/")[1]
-            blob = _bucket.blob(blob_path)
-            blob.delete()
-            print(f">>> Silindi: {blob_path}")
-            return {"deleted": True}
-        return {"deleted": False, "reason": "processed/ yolu bulunamadı"}
-    except Exception as e:
-        print(f">>> Görsel silme hatası: {e}")
-        return {"deleted": False, "reason": str(e)}
+    """Bizim bucket'taki bir görseli (işlenmiş ya da orijinal) Storage'dan siler."""
+    path = _blob_path(req.imageUrl)
+    if path is None:
+        return {"deleted": False, "reason": "Luvia deposunda bir dosya değil"}
+    return {"deleted": _delete_blob(path)}
+
+
+class DeleteUserFilesRequest(BaseModel):
+    userId: str
+
+
+@app.post("/delete-user-files")
+def delete_user_files(req: DeleteUserFilesRequest):
+    """Hesap silinirken kullanıcının users/<uid>/ klasöründeki her şeyi siler."""
+    if not re.fullmatch(r"[A-Za-z0-9]{1,128}", req.userId):
+        raise HTTPException(status_code=400, detail="Geçersiz kullanıcı kimliği.")
+    blobs = list(_bucket.list_blobs(prefix=f"users/{req.userId}/"))
+    deleted = sum(_delete_blob(b.name) for b in blobs)
+    return {"deleted": deleted}
