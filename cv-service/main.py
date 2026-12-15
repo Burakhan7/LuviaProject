@@ -59,17 +59,40 @@ _bucket = storage.bucket()
 print("[i] Firebase Storage bağlı.")
 
 # ── Etiketler: prompt -> .NET ENUM İSMİ (birebir eşleşmeli!) ──
-CATEGORY = {
-    "a t-shirt": "TShirt", "a long-sleeve shirt": "Shirt", "a sweater": "Sweater",
-    "a hoodie or sweatshirt": "Hoodie", "a cardigan": "Cardigan", "a jacket": "Jacket",
-    "a coat": "Coat", "a blazer": "Blazer", "jeans": "Jeans",
-    "trousers or pants": "Pants", "shorts": "Shorts", "a skirt": "Skirt",
-    "a dress": "Dress", "sweatpants": "Sweatpants", "sneakers": "Sneakers",
-    "boots": "Boots", "high heels": "Heels", "sandals": "Sandals",
-    "a hat or cap": "Hat", "a bag or handbag": "Bag",
-    "a necklace": "Necklace", "earrings": "Earrings", "a ring": "Ring",
-    "a bracelet": "Bracelet", "a wristwatch": "Watch", "a brooch": "Brooch",
+# Her kategori için birkaç tarif; skorları ortalanır (classify).
+# Dikkat: İngilizcede "long-sleeve shirt" her uzun kollu üstü kapsar. Tek tarif o olunca
+# kazak ve sweatshirt'ler "Shirt" (uygulamada "Gömlek") çıkıyordu. Gömlek artık
+# yakalı/düğmeli olarak tarif ediliyor, sweatshirt kazağa, sadece kapüşonlu Hoodie'ye gidiyor.
+CATEGORY_PROMPTS = {
+    "TShirt":     ["a t-shirt", "a short-sleeve t-shirt", "a short-sleeve polo shirt"],
+    "Shirt":      ["a button-up shirt with a collar", "a button-down dress shirt", "a woven collared shirt"],
+    "Sweater":    ["a sweater", "a knit sweater or jumper", "a crewneck sweatshirt",
+                   "a long-sleeve knit top", "a turtleneck or half-zip sweater"],
+    "Hoodie":     ["a hoodie with a hood", "a hooded sweatshirt"],
+    "Cardigan":   ["a cardigan", "an open-front knit cardigan with buttons"],
+    "Jacket":     ["a jacket", "a zip-up jacket"],
+    "Coat":       ["a coat", "a long winter coat"],
+    "Blazer":     ["a blazer", "a tailored suit jacket"],
+    "Jeans":      ["jeans", "denim jeans"],
+    "Pants":      ["trousers or pants", "chino pants", "tailored trousers"],
+    "Shorts":     ["shorts"],
+    "Skirt":      ["a skirt"],
+    "Dress":      ["a dress"],
+    "Sweatpants": ["sweatpants", "jogger sweatpants with an elastic waist"],
+    "Sneakers":   ["a pair of sneakers", "sneakers"],
+    "Boots":      ["a pair of boots", "ankle boots", "leather boots"],
+    "Heels":      ["a pair of high heels"],
+    "Sandals":    ["a pair of sandals", "flip-flops or slippers"],
+    "Hat":        ["a hat or cap"],
+    "Bag":        ["a bag or handbag", "a backpack"],
+    "Necklace":   ["a necklace", "a chain necklace"],
+    "Earrings":   ["a pair of small earrings", "earrings jewelry"],
+    "Ring":       ["a ring"],
+    "Bracelet":   ["a bracelet"],
+    "Watch":      ["a wristwatch"],
+    "Brooch":     ["a brooch"],
 }
+CATEGORY = {p: label for label, ps in CATEGORY_PROMPTS.items() for p in ps}
 STYLE = {
     "a casual everyday clothing item": "Casual", "a streetwear fashion item": "Streetwear",
     "a classic elegant clothing item": "Classic", "an athletic sporty clothing item": "Sporty",
@@ -186,8 +209,12 @@ def classify(img, prompt_to_label, extra_img=None, allowed=None):
     images = [img] if extra_img is None else [img, extra_img]
     inputs = _processor(text=prompts, images=images, return_tensors="pt", padding=True)
     with torch.no_grad():
-        probs = _model(**inputs).logits_per_image.softmax(dim=1).mean(dim=0).tolist()
-    labels = list(prompt_to_label.values())
+        logits = _model(**inputs).logits_per_image          # (görsel, tarif)
+    # Her etiket en iyi eşleşen tarifiyle temsil edilir (zayıf bir tarif etiketi aşağı çekmesin)
+    labels = list(dict.fromkeys(prompt_to_label.values()))
+    owner = torch.tensor([labels.index(l) for l in prompt_to_label.values()])
+    per_label = torch.stack([logits[:, owner == i].max(dim=1).values for i in range(len(labels))], dim=1)
+    probs = per_label.softmax(dim=1).mean(dim=0).tolist()
     ranked = sorted(zip(labels, probs), key=lambda x: -x[1])
     (l1, p1), (_, p2) = ranked[0], ranked[1]
     low = p1 < LOW_CONF or (p1 - p2) < CLOSE_GAP
