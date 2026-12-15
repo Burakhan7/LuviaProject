@@ -1,10 +1,13 @@
 // lib/services/storage_service.dart
+import 'dart:math';
 import 'dart:typed_data';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image_picker/image_picker.dart';
 
 class StorageService {
   final _picker = ImagePicker();
+  static final _rand = Random.secure();
 
   /// Galeriden foto seçtirir, Firebase Storage'a yükler, download URL döndürür.
   /// Kullanıcı iptal ederse null döner.
@@ -16,12 +19,7 @@ class StorageService {
     );
     if (picked == null) return null;
 
-    final Uint8List bytes = await picked.readAsBytes();
-    final fileName = 'uploads/${DateTime.now().millisecondsSinceEpoch}.png';
-    final ref = FirebaseStorage.instance.ref().child(fileName);
-
-    await ref.putData(bytes, SettableMetadata(contentType: 'image/png'));
-    return await ref.getDownloadURL();
+    return uploadBytes(await picked.readAsBytes());
   }
 
   // Çoklu foto seç — limit aşılırsa null döner (çağıran popup gösterir)
@@ -40,10 +38,15 @@ class StorageService {
     return picked; // uygun sayıda → listeyi dön
   }
 
-  // Byte'ları Firebase'e yükle, URL döndür (çoklu yükleme için — seçim ayrı yapılır)
+  // Byte'ları Firebase'e yükle, URL döndür (çoklu yükleme için — seçim ayrı yapılır).
+  // Dosya kullanıcının kendi klasörüne gider; Storage kuralı sadece sahibine izin verir.
+  // Orijinal, CV analizi bitince sunucuda silinir.
   Future<String> uploadBytes(Uint8List bytes) async {
-    final fileName = 'uploads/${DateTime.now().millisecondsSinceEpoch}.png';
-    final ref = FirebaseStorage.instance.ref().child(fileName);
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) throw StateError('Oturum yok');
+    final name =
+        '${DateTime.now().millisecondsSinceEpoch}_${_rand.nextInt(1 << 32)}';
+    final ref = FirebaseStorage.instance.ref('users/$uid/uploads/$name.png');
     await ref.putData(bytes, SettableMetadata(contentType: 'image/png'));
     return await ref.getDownloadURL();
   }
