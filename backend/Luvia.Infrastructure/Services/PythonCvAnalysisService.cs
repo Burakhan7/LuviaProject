@@ -75,4 +75,15 @@ public class PythonCvAnalysisService : IImageAnalysisService
             Console.WriteLine($"Görsel silme baþarýsýz (yok sayýldý): {ex.Message}");
         }
     }
+    public async Task DeleteUserFilesAsync(string userId, CancellationToken ct = default)
+    {
+        try
+        {
+            await _http.PostAsJsonAsync("/delete-user-files", new { userId }, ct);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Kullanici dosyalari silinemedi (yok sayildi): {ex.Message}");
+        }
+    }
 }
