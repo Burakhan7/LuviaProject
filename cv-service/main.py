@@ -1,5 +1,4 @@
 # main.py — Luvia CV servisi (gerçek FashionCLIP + renk analizi)
-import colorsys
 from io import BytesIO
 
 import requests
@@ -86,6 +85,20 @@ SEASON = {
     "warm heavy clothing for cold winter weather": "Winter",
     "mid-season clothing for mild weather": "MidSeason",
 }
+# Kategoriye göre mevsim: tek değer sabittir, küme ise CLIP sadece onların arasından seçer.
+# (Eskiden CLIP üç seçenekten serbest seçiyordu; trençkota "yaz" diyebiliyordu.)
+SEASON_BY_CATEGORY = {
+    "TShirt": "Summer", "Shorts": "Summer", "Sandals": "Summer",
+    "Boots": "Winter",
+    "Jeans": "AllSeason", "Pants": "AllSeason", "Skirt": "AllSeason", "Sweatpants": "AllSeason",
+    "Sneakers": "AllSeason", "Heels": "AllSeason",
+    "Coat": {"Winter", "MidSeason"}, "Jacket": {"Winter", "MidSeason"},
+    "Sweater": {"Winter", "MidSeason"}, "Hoodie": {"Winter", "MidSeason"}, "Cardigan": {"Winter", "MidSeason"},
+    # Gömlek/blazer: kumaşa göre (keten -> yaz), describe() içinde
+    "Dress": {"Summer", "MidSeason", "Winter"},
+}
+# Takının rengi pikselden değil malzemesinden: ince zincirde kesilen alan çoğunlukla zemin olur
+JEWELRY_COLOR = {"Gold": "Yellow", "Silver": "Gray", "RoseGold": "Pink", "Pearl": "White"}
 PATTERN = {
     "solid color clothing with no pattern": "Solid", "striped clothing": "Striped",
     "plaid or checkered clothing": "Plaid", "floral patterned clothing": "Floral",
@@ -163,214 +176,23 @@ def download_image(url: str) -> Image.Image:
         raise HTTPException(status_code=400, detail=f"Görüntü indirilemedi: {e}")
 
 
-def classify(img, prompt_to_label):
-    """Bir attribute grubunu sınıflandır: (en iyi etiket, olasılık, kararsız_mı)."""
+def classify(img, prompt_to_label, extra_img=None, allowed=None):
+    """Bir attribute grubunu sınıflandır: (en iyi etiket, olasılık, kararsız_mı).
+    extra_img verilirse iki görselin olasılıkları ortalanır (kesilmiş + orijinal foto).
+    allowed verilirse sadece o etiketler arasından seçilir."""
+    if allowed is not None:
+        prompt_to_label = {p: l for p, l in prompt_to_label.items() if l in allowed}
     prompts = [TEMPLATE.format(p) for p in prompt_to_label]
-    inputs = _processor(text=prompts, images=img, return_tensors="pt", padding=True)
+    images = [img] if extra_img is None else [img, extra_img]
+    inputs = _processor(text=prompts, images=images, return_tensors="pt", padding=True)
     with torch.no_grad():
-        probs = _model(**inputs).logits_per_image.softmax(dim=1)[0].tolist()
+        probs = _model(**inputs).logits_per_image.softmax(dim=1).mean(dim=0).tolist()
     labels = list(prompt_to_label.values())
     ranked = sorted(zip(labels, probs), key=lambda x: -x[1])
     (l1, p1), (_, p2) = ranked[0], ranked[1]
     low = p1 < LOW_CONF or (p1 - p2) < CLOSE_GAP
     return l1, p1, low
 
-
-def dominant_color(img):
-    """Merkez bölgeden baskın rengi çıkarıp .NET ColorName enum'una çevirir."""
-    w, h = img.size
-    cw, ch = int(w * 0.4), int(h * 0.4)
-    patch = img.crop(((w - cw) // 2, (h - ch) // 2, (w + cw) // 2, (h + ch) // 2)).resize((120, 120))
-    q = patch.quantize(colors=5, method=Image.MEDIANCUT)
-    palette = q.getpalette()
-    idx = sorted(q.getcolors(), reverse=True)[0][1]
-    rgb = tuple(palette[idx * 3: idx * 3 + 3])
-    return color_name(rgb)
-
-
-_COLOR_REFS = {
-    # ── Nötrler (elif çoğunu yakalar ama yedek referans) ──
-    "Black":         (20, 20, 20),
-    "Gray":          (128, 128, 128),
-    "White":         (240, 240, 240),
-    "Cream":         (245, 238, 220),
-    "Beige":         (225, 205, 175),
-    "Khaki":         (140, 130, 90),
-    "Khaki_light":   (170, 160, 120),   # açık haki
-
-    # ── Kırmızı ailesi ──
-    "Red":           (200, 30, 30),
-    "Red_dark":      (150, 25, 25),     # koyu kırmızı
-    "Red_bright":    (225, 45, 45),     # parlak kırmızı
-    "Burgundy":      (110, 30, 40),
-    "Burgundy_light":(150, 50, 60),     # açık bordo
-
-    # ── Turuncu ──
-    "Orange":        (230, 125, 40),
-    "Orange_dark":   (200, 100, 30),    # koyu turuncu / kiremit
-    "Orange_light":  (245, 165, 90),    # açık turuncu / şeftali
-
-    # ── Kahve ──
-    "Brown":         (110, 70, 40),
-    "Brown_dark":    (75, 50, 35),      # koyu kahve
-    "Brown_light":   (160, 120, 85),    # açık kahve / taba
-
-    # ── Sarı ──
-    "Yellow":        (235, 210, 50),
-    "Yellow_dark":   (200, 175, 40),    # hardal
-    "Yellow_light":  (245, 230, 130),   # açık sarı
-
-    # ── Yeşil ──
-    "Green":         (60, 140, 70),
-    "Green_dark":    (45, 80, 45),      # koyu / orman yeşili
-    "Green_light":   (140, 200, 130),   # açık yeşil
-    "Green_olive":   (110, 120, 60),    # zeytin / haki-yeşil
-    "Green_mint":    (170, 220, 190),   # nane / mint
-
-    # ── Turkuaz ──
-    "Turquoise":     (60, 185, 185),
-    "Turquoise_dark":(40, 130, 135),    # koyu turkuaz / petrol
-
-    # ── Mavi ──
-    "Blue":          (45, 105, 200),
-    "Blue_dark":     (35, 75, 150),     # koyu mavi
-    "Blue_light":    (120, 175, 225),   # açık mavi
-    "Blue_ice":      (195, 218, 235),   # buz mavisi
-    "Blue_steel":    (100, 130, 165),   # çelik / griye kayan mavi
-    "Navy":          (25, 35, 80),      # lacivert
-
-    # ── Mor / Pembe ──
-    "Purple":        (115, 60, 145),
-    "Purple_dark":   (80, 45, 105),     # koyu mor
-    "Lilac":         (190, 165, 215),   # lila / açık mor
-    "Pink":          (230, 115, 165),
-    "Pink_light":    (245, 195, 215),   # pudra pembe
-    "Pink_hot":      (230, 70, 130),    # fuşya / canlı pembe
-}
-
-_COLOR_ALIAS = {
-    # Khaki
-    "Khaki_light":    "Khaki",
-    # Kırmızı
-    "Red_dark":       "Red",
-    "Red_bright":     "Red",
-    "Burgundy_light": "Burgundy",
-    # Turuncu
-    "Orange_dark":    "Orange",
-    "Orange_light":   "Orange",
-    # Kahve
-    "Brown_dark":     "Brown",
-    "Brown_light":    "Brown",
-    # Sarı
-    "Yellow_dark":    "Yellow",
-    "Yellow_light":   "Yellow",
-    # Yeşil
-    "Green_dark":     "Green",
-    "Green_light":    "Green",
-    "Green_olive":    "Green",
-    "Green_mint":     "Green",
-    # Turkuaz
-    "Turquoise_dark": "Turquoise",
-    # Mavi
-    "Blue_dark":      "Blue",
-    "Blue_light":     "Blue",
-    "Blue_ice":       "Blue",
-    "Blue_steel":     "Blue",
-    # Mor / Pembe
-    "Purple_dark":    "Purple",
-    "Lilac":          "Purple",
-    "Pink_light":     "Pink",
-    "Pink_hot":       "Pink",
-}
-# Referansların LAB karşılıklarını bir kez hesapla (açılışta)
-def _rgb_to_lab(rgb):
-    import numpy as np
-    from skimage.color import rgb2lab
-    arr = np.array([[[c / 255.0 for c in rgb]]])  # (1,1,3) normalize
-    return rgb2lab(arr)[0, 0]  # [L, a, b]
-
-_COLOR_REFS_LAB = {name: _rgb_to_lab(rgb) for name, rgb in _COLOR_REFS.items()}
-
-
-def color_name(rgb):
-    import numpy as np
-    lab = _rgb_to_lab(rgb)
-    L, a, b = lab[0], lab[1], lab[2]
-    chroma = float(np.sqrt(a * a + b * b))
-
-    print(f">>> RGB:{rgb} L={L:.0f} a={a:.0f} b={b:.0f} chroma={chroma:.0f}")
-
-    # ═══ 1. ÇOK KOYU BÖLGE (L < 22) ═══
-    # Siyah mı, koyu kahve mi, koyu yeşil mi, lacivert mi?
-    if L < 22:
-        # Yeşil tarafı (a belirgin negatif) → koyu yeşil
-        if a < -3 and abs(a) >= abs(b) * 0.6:
-            return "Green"
-        # Maviye kaçan koyu → lacivert
-        if b < -6:
-            return "Navy"
-        # Sıcak ton (a,b pozitif, belirgin) → koyu kahve
-        if a > 6 and b > 6:
-            return "Brown"
-        # Renksiz koyu → siyah
-        return "Black"
-
-    # ═══ 2. GERÇEK NÖTR BÖLGE ═══
-    # Chroma düşük VE hiçbir kanal belirgin değilse nötr (renksiz)
-    # Ama a veya b belirginse (|a|>6 gibi), düşük chroma'da bile RENKLIDIR
-    is_truly_neutral = chroma < 10 and abs(a) < 5 and abs(b) < 6
-    if is_truly_neutral:
-        if L < 40:
-            return "Black"        # koyu nötr → siyah (koyu gri nadir, siyah yaygın)
-        elif L < 62:
-            return "Gray"
-        elif L < 78:
-            if b > 10:
-                return "Beige"
-            return "White" if L >= 70 else "Gray"
-        else:
-            return "Beige" if b > 12 else "White"
-
-    # ═══ 3. DÜŞÜK DOYGUNLUK (chroma 10-18) — soluk ama belirgin tonlar ═══
-    if chroma < 18:
-        # Çok açık + düşük doygunluk → beyaz/bej AMA belirgin mavi/yeşil tonu yoksa
-        if L > 75 and chroma < 13 and b > -6 and a > -6:
-            return "Beige" if b > 10 else "White"
-
-        if a < -3:
-            # Çok açık + düşük doygunluk + maviye kaçık → buz mavisi (Blue)
-            if L > 78 and b < -4:
-                return "Blue"
-            # Doygun turkuaz: a negatif VE b negatif VE yeterli doygunluk
-            if b < -6 and chroma >= 12:
-                return "Turquoise"
-            # a negatif, b pozitif/nötr → yeşil
-            if b >= -6:
-                return "Green"
-            # Kalan (a<-3, b<-6, düşük chroma) → açık mavi
-            return "Blue"
-        if a >= 2 and b > 6:
-            # Sıcak soluk ton: beige mi khaki mi
-            # Beige daha açık ve sarımsı (yüksek L), khaki daha koyu/mat
-            if L >= 62:
-                return "Beige"       # açık sıcak → bej
-            return "Khaki"           # koyu sıcak → haki
-        if a > 5 and b < 4:
-            return "Pink"
-        if L > 75:
-            return "Beige" if b > 8 else "White"
-        return "Gray"
-
-    # ═══ 4. DOYGUN RENKLER (zengin palet + LAB en yakın) ═══
-    best_name = "Gray"
-    best_dist = float("inf")
-    for name, ref_lab in _COLOR_REFS_LAB.items():
-        dist = float(np.sqrt(np.sum((lab - ref_lab) ** 2)))
-        if dist < best_dist:
-            best_dist = dist
-            best_name = name
-
-    return _COLOR_ALIAS.get(best_name, best_name)
 
 @app.get("/health")
 def health():
@@ -407,48 +229,10 @@ def analyze(req: AnalyzeRequest):
         print(f">>> Arka plan silme hatası: {e}")
         cutout = img.convert("RGBA")
 
-    # 2) Kategori + tür
-    # CLIP sınıflandırması için beyaz arka planlı versiyonunu oluştur
-    white_bg = Image.new("RGB", cutout.size, (255, 255, 255))
-    white_bg.paste(cutout, mask=cutout.split()[-1] if cutout.mode == "RGBA" else None)
+    # 2) Kategori, renk ve öznitelikler
+    result = describe(cutout, original=img, context_img=img)
 
-    category, _, cat_low = classify(white_bg, CATEGORY)
-    kind = kind_for(category)
-
-    # 3) Attribute'lar ve DOĞRU Renk Analizi (dominant_color_masked ile)
-    result = {
-        "category": category, 
-        "color": dominant_color_masked(cutout)  # ← Maskelenmiş piksel analizi
-    }
-
-    # Sadece dış-giyim türü parçalarda katman tespiti (ceket/mont/hırka/blazer)
-    OUTERWEAR = {"Jacket", "Coat", "Cardigan", "Blazer"}
-    if category in OUTERWEAR:
-        result["isLayered"] = detect_layering(white_bg)
-
-    low_fields = []
-    if cat_low:
-        low_fields.append("Category")
-
-    for field, group in PART_ATTRS[kind]:
-        label, _, low = classify(white_bg, group)
-        key = field[0].lower() + field[1:]
-        result[key] = label
-        if low:
-            low_fields.append(field)
-
-    # ── Kategori bazlı Season override ──
-    cat = result.get("category")
-    if cat in ("Shorts", "Sandals"):
-        result["season"] = "Summer"
-    elif cat == "Boots":
-        result["season"] = "Winter"
-    elif cat in ("Jeans", "Pants", "Skirt", "Sweatpants", "Sneakers", "Heels"):
-        result["season"] = "AllSeason"
-
-    result["lowConfidenceFields"] = low_fields
-
-    # 4) Storage'a yükle
+    # 3) Storage'a yükle
     try:
         print(">>> Storage'a yükleniyor...")
         result["processedImageUrl"] = upload_to_storage(cutout)
@@ -496,100 +280,161 @@ def cutout_from_mask(img: Image.Image, mask: np.ndarray, pad: int = 6):
     return rgba.crop((x0, y0, x1, y1))
 
 
-def analyze_part_image(cutout, category_from_seg, kind):
-    """Segment kesimini analiz eder. YÜKLEME YAPMAZ — cutout'u da döndürür (sonra paralel yüklenir)."""
+def describe(cutout, original=None, bg_mask=None, context_img=None):
+    """Kesilmiş parçanın kategori, renk ve özniteliklerini çıkarır (yükleme yapmaz).
+    original + bg_mask: ışık rengini zeminden düzeltmek için.
+    context_img: kategoriyi kesilmiş görselle birlikte değerlendirilecek orijinal foto
+                 (ince takılar arka plan silinince kayboluyor)."""
     white = Image.new("RGB", cutout.size, (255, 255, 255))
     white.paste(cutout, mask=cutout.split()[-1])
 
-    category, _, cat_low = classify(white, CATEGORY)
-    result = {"category": category, "color": dominant_color_masked(cutout)} 
+    category, _, cat_low = classify(white, CATEGORY, extra_img=context_img)
+    kind = kind_for(category)
+    result = {"category": category, "color": dominant_color_masked(cutout, original, bg_mask)}
 
     OUTERWEAR = {"Jacket", "Coat", "Cardigan", "Blazer"}
     if category in OUTERWEAR:
         result["isLayered"] = detect_layering(white)
 
     low_fields = ["Category"] if cat_low else []
-    for field, group in PART_ATTRS[kind_for(category)]:
-        label, _, low = classify(white, group)
+    season_rule = SEASON_BY_CATEGORY.get(category)
+    for field, group in PART_ATTRS[kind]:
+        if field == "Season" and isinstance(season_rule, str):
+            result["season"] = season_rule
+            continue
+        allowed = season_rule if field == "Season" else None
+        label, _, low = classify(white, group, extra_img=context_img, allowed=allowed)
         key = field[0].lower() + field[1:]
         result[key] = label
         if low:
             low_fields.append(field)
 
-    # ── Kategori bazlı Season override ──
-    cat = result.get("category")
-    if cat in ("Shorts", "Sandals"):
-        result["season"] = "Summer"        # sort + terlik -> yaz
-    elif cat == "Boots":
-        result["season"] = "Winter"        # bot -> kis
-    elif cat in ("Jeans", "Pants", "Skirt", "Sweatpants", "Sneakers", "Heels"):
-        result["season"] = "AllSeason"     # diger alt + ayakkabi -> tum sezon
+    if category in ("Shirt", "Blazer"):
+        result["season"] = "Summer" if result.get("material") == "Linen" else "MidSeason"
+
+    if kind == "jewelry" and result.get("jewelryMaterial") in JEWELRY_COLOR:
+        result["color"] = JEWELRY_COLOR[result["jewelryMaterial"]]
 
     result["lowConfidenceFields"] = low_fields
+    return result
+
+
+def analyze_part_image(cutout, original, bg_mask):
+    """Boydan fotodaki bir parçayı analiz eder. YÜKLEME YAPMAZ — cutout'u da döndürür (sonra paralel yüklenir)."""
+    result = describe(cutout, original, bg_mask)
     result["processedImageUrl"] = None  # yükleme sonra paralel yapılacak
-    return result, cutout   # ← cutout'u da döndür
+    return result, cutout
 
-def dominant_color_masked(img: Image.Image):
-    import colorsys
-    rgba = img.convert("RGBA")
-    arr = np.array(rgba)
+from skimage.color import rgb2lab
 
-    alpha = arr[:, :, 3]
-    rgb = arr[:, :, :3]
 
-    mask = alpha > 160
-    pixels = rgb[mask].astype("float32")
+def _kmeans(x, k, iters=12, seed=0):
+    rng = np.random.default_rng(seed)
+    c = x[rng.choice(len(x), k, replace=False)]
+    for _ in range(iters):
+        d = ((x[:, None, :] - c[None]) ** 2).sum(-1)
+        lab = d.argmin(1)
+        for j in range(k):
+            if (lab == j).any():
+                c[j] = x[lab == j].mean(0)
+    return lab
 
-    if len(pixels) == 0:
-        return color_name((128, 128, 128))
+def _dominant_lab(cutout, original=None, cast=True, bg_mask=None):
+    """Kıyafetin baskın rengini Lab olarak döndürür (+ arka plan ışık kayması düzeltmesi)."""
+    arr = np.asarray(cutout.convert("RGBA"))
+    alpha = arr[..., 3]
+    mask = ndimage.binary_erosion(alpha > 200, iterations=3)
+    if mask.sum() < 200:
+        mask = alpha > 128
+    rgb = arr[..., :3][mask]
+    if len(rgb) < 20:   # neredeyse boş kesim
+        return np.array([50.0, 0.0, 0.0]), np.zeros(2), 1.0, None
+    rng = np.random.default_rng(0)
+    if len(rgb) > 30000:
+        rgb = rgb[rng.choice(len(rgb), 30000, replace=False)]
+    lab = rgb2lab(rgb[None].astype(np.float64) / 255.0)[0]
+    shift = np.zeros(2); bgL = None
+    if cast and original is not None:
+        bgm = bg_mask if bg_mask is not None else ndimage.binary_dilation(alpha > 20, iterations=12) == 0
+        bg = np.asarray(original.convert("RGB"))[bgm]
+        if len(bg) > 2000:
+            bg = bg[rng.choice(len(bg), min(len(bg), 20000), replace=False)]
+            bl = rgb2lab(bg[None].astype(np.float64) / 255.0)[0]
+            ab = np.median(bl[:, 1:], 0); c = float(np.hypot(*ab))
+            w = float(np.clip((22 - c) / 10, 0, 1))   # renkli zeminde (parke vb.) düzeltme yapma
+            shift = ab * w
+            bgL = float(np.median(bl[:, 0]))
+    # Işık kayması parlaklıkla orantılıdır: koyu kumaşta daha az düzelt
+    if shift.any():
+        lab[:, 1:] -= shift[None] * np.clip(lab[:, :1] / max(bgL, 30), 0, 1)
+    x = lab * np.array([0.5, 1, 1])               # gölge farkını (L) daha az önemse
+    k = 4 if len(x) > 400 else 2
+    cl = _kmeans(x, k)
+    sizes = np.bincount(cl, minlength=k)
+    best = sizes.argmax()
+    rep = np.median(lab[cl == best], 0)
+    return rep, shift, sizes.max() / sizes.sum(), bgL
 
-    # ── YÖNTEM 3: Aydınlık pikselleri seç, gölgeleri at ──
-    luminance = 0.299 * pixels[:, 0] + 0.587 * pixels[:, 1] + 0.114 * pixels[:, 2]
-    # En parlak %55'lik dilimi al (gölgeli alt %45 elenir)
-    threshold = np.percentile(luminance, 45)
-    bright = pixels[luminance >= threshold]
-    if len(bright) < 10:
-        bright = pixels  # çok az kalırsa hepsini kullan
 
-    # ── YÖNTEM 1: HSV'ye çevir, parlaklığı (V) yok sayarak baskın TON+DOYGUNLUK bul ──
-    # Her pikseli HSV'ye çevir
-    r = bright[:, 0] / 255.0
-    g = bright[:, 1] / 255.0
-    b = bright[:, 2] / 255.0
-    maxc = np.maximum(np.maximum(r, g), b)
-    minc = np.minimum(np.minimum(r, g), b)
-    v = maxc
-    delta = maxc - minc
-    s = np.where(maxc > 0, delta / (maxc + 1e-6), 0)
+def color_name_lab(lab, bgL=None):
+    """Lab -> ColorName. Ton açısı (h), doygunluk (C) ve açıklık (L) ile."""
+    L, a, b = (float(v) for v in lab)
+    C = float(np.hypot(a, b)); h = float(np.degrees(np.arctan2(b, a)) % 360)
+    blue = 215 <= h < 300; green = 100 <= h < 185; warm = 20 <= h < 100
+    red = h >= 345 or h < 37
+    # Çok koyu: siyah, lacivert, koyu yeşil, koyu kahve, bordo
+    if L < 12:
+        # Bu kadar koyuda renkli ışık (gün batımı, sarı lamba) siyahı kahve gösterir
+        return "Navy" if blue and C >= 8 else "Black"
+    if L < 22:
+        if blue and C >= 5: return "Navy"
+        if 100 <= h < 215 and C >= 6: return "Green"
+        if red and C >= 12: return "Burgundy"
+        if warm and C >= 7: return "Brown"
+        if 300 <= h < 345 and C >= 10: return "Purple"
+        return "Black"
+    # Renksiz / çok soluk (sıcak ışıkta beyaz hafif sarı görünür)
+    if C < 6 or (C < 9 and 20 <= h < 115 and L > 62):
+        if L >= 72 or (L >= 55 and bgL is not None and L >= bgL - 8):
+            return "Cream" if (L >= 85 and C >= 6.5) else "White"
+        return "Gray" if L >= 30 else "Black"
+    if blue:
+        if L < 20 or (L < 27 and C < 10): return "Navy"
+        if h < 232 and C >= 15: return "Turquoise"
+        return "Blue"
+    if 185 <= h < 215:
+        if C >= 20: return "Turquoise"
+        return "Blue" if h >= 200 and L > 55 else "Green"
+    if green:
+        if h < 115 and L >= 55 and C >= 30: return "Yellow"
+        return "Green"
+    if 300 <= h < 335:
+        return "Purple"
+    if red or 335 <= h < 345:
+        if L < 42 and (h < 30 or h >= 345): return "Burgundy"
+        if C >= 45:
+            return "Pink" if (L >= 50 and (h < 25 or h >= 335)) else "Red"
+        if L >= 55: return "Pink"
+        return "Burgundy" if L < 45 else ("Pink" if h >= 335 or h < 15 else "Red")
+    # 37..100: kahve, bej, krem, haki, turuncu, sarı
+    if h >= 78 and C >= 35 and L >= 55: return "Yellow"
+    if h < 72 and C >= 40 and L >= 45: return "Orange"
+    if h >= 90 and C >= 10 and L < 80: return "Khaki"
+    if L >= 50 and C < 40:
+        if L >= 82 and C < 16: return "Cream"
+        return "Beige"
+    if h >= 85 and C < 30: return "Khaki"
+    if L < 55: return "Brown"
+    return "Yellow" if h >= 78 else "Orange"
 
-    # Hue hesabı (0-360)
-    hue = np.zeros_like(maxc)
-    mask_delta = delta > 1e-6
-    # Kırmızı baskın
-    rc = (maxc == r) & mask_delta
-    hue[rc] = (60 * ((g[rc] - b[rc]) / delta[rc]) + 360) % 360
-    # Yeşil baskın
-    gc = (maxc == g) & mask_delta
-    hue[gc] = (60 * ((b[gc] - r[gc]) / delta[gc]) + 120) % 360
-    # Mavi baskın
-    bc = (maxc == b) & mask_delta
-    hue[bc] = (60 * ((r[bc] - g[bc]) / delta[bc]) + 240) % 360
 
-    # Ortalama H, S (dairesel ortalama hue) — parlaklık V'yi yüksek sabit tut
-    # Hue dairesel olduğu için sin/cos ile ortalama
-    hue_rad = np.radians(hue)
-    mean_sin = np.mean(np.sin(hue_rad))
-    mean_cos = np.mean(np.cos(hue_rad))
-    mean_hue = (np.degrees(np.arctan2(mean_sin, mean_cos)) + 360) % 360
-    mean_s = float(np.mean(s))
-    # V'yi (parlaklık) yüksek sabit al — gölge etkisini nötrle
-    fixed_v = float(np.percentile(v, 75))  # üst çeyrek parlaklık
+def dominant_color_masked(img: Image.Image, original: Image.Image | None = None, bg_mask=None):
+    """Kesilmiş parçanın baskın rengini .NET ColorName adına çevirir.
+    Kumaştaki en büyük renk kümesinin ortancasını kullanır (eskiden en aydınlık
+    yarının ortalaması alınıyordu; siyah/lacivert açılıp kahve/gri oluyordu)."""
+    rep, _, _, bgL = _dominant_lab(img, original, cast=original is not None, bg_mask=bg_mask)
+    return color_name_lab(rep, bgL)
 
-    # HSV → RGB (normalize edilmiş renk)
-    nr, ng, nb = colorsys.hsv_to_rgb(mean_hue / 360.0, mean_s, fixed_v)
-    dominant_rgb = (int(nr * 255), int(ng * 255), int(nb * 255))
-
-    return color_name(dominant_rgb)
 
 class FullbodyResponse(BaseModel):
     items: list[AnalyzeResponse] = []
@@ -602,6 +447,7 @@ def analyze_fullbody(req: AnalyzeRequest):
     t_download = time.time()
 
     seg = segment(img)
+    bg_mask = seg == 0   # kişi dışındaki zemin: ışık rengini düzeltmek için
     min_px = int(MIN_PART_FRAC * seg.shape[0] * seg.shape[1])
     t_segment = time.time()
 
@@ -616,14 +462,14 @@ def analyze_fullbody(req: AnalyzeRequest):
         if cutout is None:
             continue
         print(f">>> Parça bulundu: {label}")
-        results.append(analyze_part_image(cutout, label, kind))
+        results.append(analyze_part_image(cutout, img, bg_mask))
 
     shoe_mask = np.isin(seg, SHOE_IDS)
     if shoe_mask.sum() >= min_px:
         cutout = cutout_from_mask(img, shoe_mask)
         if cutout is not None:
             print(">>> Parça bulundu: Shoes")
-            results.append(analyze_part_image(cutout, "Shoes", "shoes"))
+            results.append(analyze_part_image(cutout, img, bg_mask))
 
     t_analyze = time.time()
 
@@ -680,33 +526,4 @@ def delete_image(req: DeleteImageRequest):
         return {"deleted": False, "reason": "processed/ yolu bulunamadı"}
     except Exception as e:
         print(f">>> Görsel silme hatası: {e}")
-        return {"deleted": False, "reason": str(e)}  
-
-    """
-    Gray World beyaz dengesi: renkli ışık kaymasını (sarı lamba, mavi gölge) nötrler.
-    strength: 0=etki yok, 1=tam düzeltme. Aşırı düzeltmeyi önlemek için <1 tutulur.
-    """
-    import numpy as np
-    arr = np.array(img.convert("RGB")).astype(np.float32)
-
-    # Her kanalın ortalaması
-    r_mean = arr[:, :, 0].mean()
-    g_mean = arr[:, :, 1].mean()
-    b_mean = arr[:, :, 2].mean()
-    gray = (r_mean + g_mean + b_mean) / 3.0
-
-    if r_mean < 1 or g_mean < 1 or b_mean < 1:
-        return img  # neredeyse siyah, dokunma
-
-    # Her kanalı griye çekecek ölçek — ama strength ile sınırlı
-    r_scale = 1 + (gray / r_mean - 1) * strength
-    g_scale = 1 + (gray / g_mean - 1) * strength
-    b_scale = 1 + (gray / b_mean - 1) * strength
-
-    arr[:, :, 0] *= r_scale
-    arr[:, :, 1] *= g_scale
-    arr[:, :, 2] *= b_scale
-
-    arr = np.clip(arr, 0, 255).astype("uint8")
-    from PIL import Image
-    return Image.fromarray(arr, "RGB")          
+        return {"deleted": False, "reason": str(e)}
