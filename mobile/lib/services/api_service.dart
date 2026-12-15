@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import 'package:firebase_auth/firebase_auth.dart'; // ← ekle
+import 'package:firebase_auth/firebase_auth.dart';
 import '../models/wardrobe_item.dart';
 import '../models/outfit.dart';
 
@@ -11,9 +11,20 @@ class ApiService {
   // Giriş yapmış kullanıcının UID'si (sabit 'burak' yerine)
   String get _userId => FirebaseAuth.instance.currentUser?.uid ?? '';
 
+  // Her istekte Firebase ID token gönderilir; backend kimliği buradan doğrular.
+  // getIdToken süresi dolmuşsa kendisi yeniler.
+  Future<Map<String, String>> _headers({bool json = false}) async {
+    final token = await FirebaseAuth.instance.currentUser?.getIdToken();
+    return {
+      if (token != null) 'Authorization': 'Bearer $token',
+      if (json) 'Content-Type': 'application/json',
+    };
+  }
+
   Future<List<WardrobeItem>> getWardrobe() async {
     final response = await http.get(
       Uri.parse('$baseUrl/wardrobe/items/$_userId'),
+      headers: await _headers(),
     );
     if (response.statusCode != 200) {
       throw Exception('Gardırop yüklenemedi: ${response.statusCode}');
@@ -25,7 +36,7 @@ class ApiService {
   Future<void> addItem(String imageUrl) async {
     final response = await http.post(
       Uri.parse('$baseUrl/wardrobe/items'),
-      headers: {'Content-Type': 'application/json'},
+      headers: await _headers(json: true),
       body: jsonEncode({'userId': _userId, 'originalImageUrl': imageUrl}),
     );
     if (response.statusCode != 200) {
@@ -38,7 +49,7 @@ class ApiService {
   Future<void> addFullbody(String imageUrl) async {
     final response = await http.post(
       Uri.parse('$baseUrl/wardrobe/items/fullbody'),
-      headers: {'Content-Type': 'application/json'},
+      headers: await _headers(json: true),
       body: jsonEncode({'userId': _userId, 'originalImageUrl': imageUrl}),
     );
     if (response.statusCode != 200) {
@@ -73,7 +84,7 @@ class ApiService {
     final uri = Uri.parse(
       '$baseUrl/outfits/$_userId',
     ).replace(queryParameters: params);
-    final response = await http.get(uri);
+    final response = await http.get(uri, headers: await _headers());
 
     if (response.statusCode != 200) {
       throw Exception('Kombin önerisi alınamadı: ${response.statusCode}');
@@ -94,6 +105,7 @@ class ApiService {
   Future<void> deleteItem(String id) async {
     final response = await http.delete(
       Uri.parse('$baseUrl/wardrobe/items/$id'),
+      headers: await _headers(),
     );
     if (response.statusCode != 200) {
       throw Exception('Silinemedi: ${response.statusCode}');
@@ -103,7 +115,7 @@ class ApiService {
   Future<void> setAvailability(String id, bool isAvailable) async {
     final response = await http.patch(
       Uri.parse('$baseUrl/wardrobe/items/$id/availability'),
-      headers: {'Content-Type': 'application/json'},
+      headers: await _headers(json: true),
       body: jsonEncode({'isAvailable': isAvailable}),
     );
     if (response.statusCode != 200) {
@@ -119,7 +131,7 @@ class ApiService {
   ) async {
     final response = await http.patch(
       Uri.parse('$baseUrl/wardrobe/items/$id/correct'),
-      headers: {'Content-Type': 'application/json'},
+      headers: await _headers(json: true),
       body: jsonEncode({
         'category': category,
         'color': color,
@@ -146,7 +158,7 @@ class ApiService {
     final uri = Uri.parse(
       '$baseUrl/outfits/$_userId/daily',
     ).replace(queryParameters: params);
-    final response = await http.get(uri);
+    final response = await http.get(uri, headers: await _headers());
 
     if (response.statusCode != 200) {
       throw Exception('Günün kombini alınamadı: ${response.statusCode}');
@@ -161,7 +173,10 @@ class ApiService {
 
   // Hesap verilerini sil (kullanıcının tüm kıyafetleri)
   Future<void> deleteAccountData() async {
-    final response = await http.delete(Uri.parse('$baseUrl/users/$_userId'));
+    final response = await http.delete(
+      Uri.parse('$baseUrl/users/$_userId'),
+      headers: await _headers(),
+    );
     if (response.statusCode != 200) {
       throw Exception('Hesap verileri silinemedi: ${response.statusCode}');
     }
@@ -174,7 +189,7 @@ class ApiService {
   ) async {
     final response = await http.post(
       Uri.parse('$baseUrl/outfits/evaluate'),
-      headers: {'Content-Type': 'application/json'},
+      headers: await _headers(json: true),
       body: jsonEncode({
         'userId': _userId,
         'itemIds': itemIds,

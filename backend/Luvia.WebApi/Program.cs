@@ -10,8 +10,29 @@ using Luvia.Domain.Enums;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Luvia.Domain.Entities;
+using Luvia.WebApi;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// ── Kimlik: Firebase ID token (uygulama "Authorization: Bearer <token>" gönderir) ──
+var firebaseProject = builder.Configuration["Firebase:ProjectId"] ?? "kombinv1";
+CallerAuth.RequireToken = builder.Configuration.GetValue("Auth:RequireToken", true);
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.Authority = $"https://securetoken.google.com/{firebaseProject}";
+        options.MapInboundClaims = false;   // "sub" = Firebase uid olarak kalsın
+        options.TokenValidationParameters = new()
+        {
+            ValidateIssuer = true,
+            ValidIssuer = $"https://securetoken.google.com/{firebaseProject}",
+            ValidateAudience = true,
+            ValidAudience = firebaseProject,
+            ValidateLifetime = true,
+        };
+    });
+builder.Services.AddAuthorization();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -56,13 +77,17 @@ app.UseSwagger();
 app.UseSwaggerUI();
 
 app.UseCors("AllowAll");
+app.UseAuthentication();
+app.UseAuthorization();
 
 // ── Endpoint: fotoğraf URL'inden item ekle ────────────────────
 app.MapPost("/wardrobe/items", async (
     AddItemRequest request,
     AddWardrobeItemHandler handler,
+    HttpContext http,
     CancellationToken ct) =>
 {
+    if (CallerAuth.Check(http, request.UserId) is { } denied) return denied;
     var item = await handler.HandleAsync(request, ct);
     return Results.Ok(item);
 });
@@ -70,8 +95,10 @@ app.MapPost("/wardrobe/items", async (
 app.MapPost("/wardrobe/items/fullbody", async (
     AddItemRequest request,
     AddFullbodyItemsHandler handler,
+    HttpContext http,
     CancellationToken ct) =>
 {
+    if (CallerAuth.Check(http, request.UserId) is { } denied) return denied;
     var items = await handler.HandleAsync(request, ct);
     return Results.Ok(items);
 });
@@ -80,8 +107,10 @@ app.MapPost("/wardrobe/items/fullbody", async (
 app.MapGet("/wardrobe/items/{userId}", async (
     string userId,
     IWardrobeItemRepository repo,
+    HttpContext http,
     CancellationToken ct) =>
 {
+    if (CallerAuth.Check(http, userId) is { } denied) return denied;
     var items = await repo.GetByUserAsync(userId, ct);
     return Results.Ok(items);
 });
@@ -90,17 +119,22 @@ app.MapDelete("/wardrobe/items/{id}", async (
     Guid id,
     IWardrobeItemRepository repo,
     IImageAnalysisService analysis,        // ← eklendi
+    HttpContext http,
     CancellationToken ct) =>
 {
     var item = await repo.GetByIdAsync(id, ct);
     if (item is null)
         return Results.NotFound();
+    if (CallerAuth.Check(http, item.UserId) is { } denied) return denied;
 
-    // Önce işlenmiş görseli Storage'dan sil (best-effort)
+    // Önce görselleri Storage'dan sil (best-effort). Orijinal genelde analizden sonra
+    // zaten silinmiştir; eski kayıtlarda hâlâ duruyor olabilir.
     if (!string.IsNullOrEmpty(item.ProcessedImageUrl))
-    {
         await analysis.DeleteImageAsync(item.ProcessedImageUrl, ct);
-    }
+    // Boydan fotoda aynı orijinali paylaşan başka parça varsa ona dokunma
+    var siblings = await repo.GetByUserAsync(item.UserId, ct);
+    if (!siblings.Any(s => s.Id != item.Id && s.OriginalImageUrl == item.OriginalImageUrl))
+        await analysis.DeleteImageAsync(item.OriginalImageUrl, ct);
 
     // Sonra DB kaydını sil
     await repo.DeleteAsync(item, ct);
@@ -112,10 +146,12 @@ app.MapPatch("/wardrobe/items/{id}/availability", async (
     Guid id,
     AvailabilityRequest body,
     IWardrobeItemRepository repo,
+    HttpContext http,
     CancellationToken ct) =>
 {
     var item = await repo.GetByIdAsync(id, ct);
     if (item is null) return Results.NotFound();
+    if (CallerAuth.Check(http, item.UserId) is { } denied) return denied;
 
     item.SetAvailability(body.IsAvailable);
     await repo.SaveChangesAsync(ct);
@@ -124,10 +160,11 @@ app.MapPatch("/wardrobe/items/{id}/availability", async (
 
 app.MapPatch("/wardrobe/items/{id}/correct", async (
     Guid id, CorrectRequest req,
-    IWardrobeItemRepository repo, CancellationToken ct) =>
+    IWardrobeItemRepository repo, HttpContext http, CancellationToken ct) =>
 {
     var item = await repo.GetByIdAsync(id, ct);
     if (item is null) return Results.NotFound();
+    if (CallerAuth.Check(http, item.UserId) is { } denied) return denied;
     item.CorrectAttributes(req.Category, req.Color, req.Season);
     await repo.SaveChangesAsync(ct);
     return Results.Ok();
@@ -141,8 +178,10 @@ app.MapGet("/outfits/{userId}", async (
     ColorName? preferredColor, Style? preferredStyle,
     int? offset,
     IWardrobeItemRepository repo, IOutfitRecommender recommender,
+    HttpContext http,
     CancellationToken ct) =>
 {
+    if (CallerAuth.Check(http, userId) is { } denied) return denied;
     var wardrobe = await repo.GetByUserAsync(userId, ct);
     var context = new OutfitContext(season, formality, preferredColor, preferredStyle, minTemp, maxTemp, condition);
     var result = recommender.Recommend(wardrobe, context,5, offset ?? 0);   // ← OutfitResult
@@ -177,8 +216,10 @@ app.MapGet("/outfits/{userId}", async (
 app.MapPost("/outfits/evaluate", async (
     EvaluateRequest req,
     IWardrobeItemRepository repo, IOutfitRecommender recommender,
+    HttpContext http,
     CancellationToken ct) =>
 {
+    if (CallerAuth.Check(http, req.UserId) is { } denied) return denied;
     // Kullanıcının gardırobunu çek
     var wardrobe = await repo.GetByUserAsync(req.UserId, ct);
 
@@ -209,8 +250,10 @@ app.MapGet("/outfits/{userId}/daily", async (
     string userId, Season season, Formality formality,
         double? minTemp, double? maxTemp,   // ← YENİ
     IWardrobeItemRepository repo, IOutfitRecommender recommender,
+    HttpContext http,
     CancellationToken ct) =>
 {
+    if (CallerAuth.Check(http, userId) is { } denied) return denied;
     var wardrobe = await repo.GetByUserAsync(userId, ct);
     var context = new OutfitContext(season, formality, null, null, minTemp, maxTemp);
     var today = DateOnly.FromDateTime(DateTime.UtcNow);
@@ -239,8 +282,20 @@ app.MapGet("/outfits/{userId}/daily", async (
 app.MapDelete("/users/{userId}", async (
     string userId,
     IWardrobeItemRepository repo,
+    IImageAnalysisService analysis,
+    HttpContext http,
     CancellationToken ct) =>
 {
+    // Hesap silme geri alınamaz: geçiş döneminde bile token şart
+    if (CallerAuth.Uid(http) != userId) return Results.Unauthorized();
+
+    // Önce Storage'daki bütün dosyalar (eski düz klasörlerdekiler tek tek, yenileri klasörce)
+    var items = await repo.GetByUserAsync(userId, ct);
+    foreach (var url in items.SelectMany(i => new[] { i.ProcessedImageUrl, i.OriginalImageUrl })
+                             .Where(u => !string.IsNullOrEmpty(u)).Distinct())
+        await analysis.DeleteImageAsync(url!, ct);
+    await analysis.DeleteUserFilesAsync(userId, ct);
+
     await repo.DeleteByUserAsync(userId, ct);
     return Results.Ok(new { message = "Hesap verileri silindi." });
 });
